@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Schedule</title>
+<meta name="description" content="Flexible, but not necessarily changeable. Seven bands from midnight to midnight that you reshape by dragging, with your own sunrise and sunset and cutoffs you set yourself. Nothing to install.">
+<link rel="canonical" href="https://jeffaiken.ai/super-schedule/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jeff Aiken">
+<meta property="og:title" content="Super Schedule">
+<meta property="og:description" content="Flexible, but not necessarily changeable. Seven bands from midnight to midnight that you reshape by dragging.">
+<meta property="og:url" content="https://jeffaiken.ai/super-schedule/">
+<meta property="og:image" content="https://jeffaiken.ai/super-schedule/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Super Schedule">
+<meta name="twitter:description" content="Flexible, but not necessarily changeable.">
+<meta name="twitter:image" content="https://jeffaiken.ai/super-schedule/og.png">
+<meta name="theme-color" content="#F4F2EE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='110 0 580 965'%3E%3Cpath d='M472 188A262 262 0 1 1 328 188' fill='none' stroke='%2316181C' stroke-width='34'/%3E%3Cpath fill='%2316181C' d='M400 28 472 242 413 214 387 214 328 242Z'/%3E%3Cpath fill='%2316181C' d='M387 200h26v405l-13-30-13 30z'/%3E%3Crect x='138' y='905' width='524' height='30' fill='%2316181C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#16181C;--ash:#3A3F47;--slate:#5A6472;--tan:#C7BCAE;--bone:#E8E4DD;
+        --paper:#F4F2EE;--rule:#CFC9BE;--ember:#9E3B2E;--brown:#6B4A2F;--blue:#3F6D9E}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  *{box-sizing:border-box}
+  body{margin:0;background:#E6E2DC;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+       font-family:Oswald,'Segoe UI',system-ui,sans-serif;
+       color:var(--ink);display:flex;justify-content:center;padding:22px 14px}
+  .sheet{width:920px;height:1190.6px;background:var(--paper);padding:20px 24px;
+         border:1px solid var(--rule);display:flex;flex-direction:column}
+
+  header{display:flex;align-items:flex-end;gap:16px;border-bottom:3px solid var(--ember);
+          padding-bottom:8px;flex:0 0 auto}
+  h1{margin:0;flex-grow:1;font-family:'Bebas Neue',Impact,sans-serif;font-size:40px;
+     line-height:.95;letter-spacing:1px;font-weight:400}
+  .sun{font-size:12px;font-weight:300;color:var(--slate);text-align:right;line-height:1.45;white-space:nowrap}
+
+  .setup{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0 9px;flex:0 0 auto;
+         font-size:12px;font-weight:300;color:var(--slate)}
+  .setup label{display:flex;align-items:center;gap:5px}
+  .setup input{font-family:inherit;font-size:12px;color:var(--ink);background:var(--paper);
+               border:1px solid var(--rule);border-radius:3px;padding:4px 6px}
+  #zip{width:66px;letter-spacing:1px}
+  button{font-family:inherit;font-size:12px;color:var(--paper);background:var(--ash);
+         border:0;border-radius:3px;padding:5px 11px;cursor:pointer}
+  button:hover{background:var(--ink)}
+
+  .grid{display:flex;gap:10px;flex:1 1 auto;min-height:0}
+  .gutter{width:74px;flex-shrink:0;position:relative;height:100%}
+  .gutter div{position:absolute;left:0;right:8px;text-align:right;font-size:12px;font-weight:300;
+              color:var(--slate);border-top:1px solid var(--rule);padding-top:1px}
+  .bands{position:relative;flex-grow:1;height:100%}
+
+  .band{position:absolute;left:0;right:0;border-radius:3px;padding:3px 12px;overflow:hidden;
+        display:flex;align-items:center;gap:10px}
+  .bname{width:120px;flex-shrink:0;font-family:'Bebas Neue',Impact,sans-serif;font-size:16px;
+         letter-spacing:1.3px;line-height:1.05}
+  .btime{display:block;font-family:Oswald,sans-serif;font-size:12px;font-weight:300;
+         letter-spacing:0;white-space:nowrap}
+  .items{display:flex;flex-wrap:wrap;gap:.5em;align-content:center;font-size:12px}
+  .items span{font-size:1em;border:1px solid;border-radius:3px;padding:.17em .67em;outline:none;
+               position:relative;z-index:8;line-height:1.35}
+  .items span:focus{border-style:dashed}
+  .items .quiet{border-color:transparent!important;opacity:.72;padding-left:2px}
+
+  .b-sleep{background:var(--ink);color:var(--paper)}       .b-sleep .items span{border-color:#5E636B;background:var(--ink)}
+  .b-morning{background:var(--ember);color:var(--paper)}   .b-morning .items span{border-color:#DFA496;background:var(--ember)}
+  .b-morning .btime{color:#F2DDD7}
+  .b-day{background:var(--bone);color:var(--ink);border:1px solid var(--rule)}
+  .b-day .btime{color:var(--slate)}                        .b-day .items span{border-color:var(--rule);background:var(--paper)}
+  .b-evening{background:var(--tan);color:var(--ink)}       .b-evening .items span{border-color:#9C9184;background:var(--tan)}
+  .b-evening .btime{color:#5F564B}
+  .b-power{background:var(--slate);color:var(--paper)}     .b-power .items span{border-color:#9AA3AD;background:var(--slate)}
+  .b-power .btime{color:#E8EBEE}
+  .b-wind{background:var(--ash);color:var(--paper)}        .b-wind .items span{border-color:#8A939E;background:var(--ash)}
+  .b-wind .btime{color:#C3C8CF}
+  .tag{background:var(--ember)!important;border-color:#C9705F!important;color:var(--paper)}
+
+  .handle{position:absolute;left:0;right:0;height:14px;margin-top:-7px;cursor:ns-resize;
+          z-index:6;touch-action:none}
+  .handle:focus-visible::after,.drag-m:focus-visible{outline:2px solid var(--ember);outline-offset:1px}
+  .handle:focus-visible::after{background:var(--ember)}
+  .handle::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:transparent}
+  .handle:hover::after{background:var(--ember)}
+  .marker{position:absolute;left:130px;right:0;border-top:1px dotted var(--ink);z-index:5;
+          display:flex;justify-content:flex-end;pointer-events:none;
+          box-shadow:0 1px 0 rgba(255,255,255,.45),0 -1px 0 rgba(0,0,0,.30)}
+  .marker b{font-weight:400;font-size:12px;background:var(--paper);color:var(--ink);
+            padding:1px 6px;border-radius:2px;margin-top:-10px;margin-right:6px}
+  .drag-m{cursor:ns-resize;pointer-events:auto;z-index:7;touch-action:none}
+  .marker b{z-index:9}
+  .m-caf{border-top-color:var(--brown)}   .m-caf b{color:var(--brown)}
+  .m-scr{border-top-color:var(--blue)}    .m-scr b{color:var(--blue)}
+
+  .tracker{display:flex;gap:8px;margin-top:10px;flex:0 0 auto}
+  .tracker div{flex:1 1 0;border:1px solid var(--rule);border-radius:3px;padding:6px 10px 5px;min-width:0}
+  .tracker span{display:block;font-size:12px;letter-spacing:.4px;color:var(--slate);white-space:nowrap}
+  .tracker em{font-style:normal;color:#9A958C}
+  .tracker input{width:100%;font-family:inherit;font-size:14px;color:var(--ink);background:transparent;
+                 border:0;border-bottom:1px solid var(--rule);padding:2px 0;outline:none}
+  .tracker input:focus{border-bottom-color:var(--ember)}
+
+  @media (max-width:759px){
+    body{padding:10px 8px}
+    .sheet{width:100%;height:auto;padding:14px 12px}
+    header{gap:10px;padding-bottom:7px}
+    h1{font-size:30px}
+    .sun{font-size:11px;line-height:1.35}
+    .setup{font-size:11px;gap:8px;margin:7px 0 8px}
+    #hint{display:none}
+    .grid{flex:none;gap:6px}
+    .gutter{width:50px;height:2100px}
+    .gutter div{font-size:10px;right:5px}
+    .bands{height:2100px}
+    .band{flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:5px 9px}
+    .bname{width:auto;font-size:15px;line-height:1.1}
+    .btime{display:inline;margin-left:7px;font-size:11px}
+    .items{font-size:11px}
+    .items span{overflow-wrap:break-word}
+    .marker{left:0}
+    .marker b{font-size:10px;margin-top:-9px;margin-right:4px}
+    .tracker{flex-wrap:wrap;gap:6px}
+    .tracker div{flex:1 1 29%;padding:5px 8px 4px}
+    .tracker span{font-size:10px;white-space:normal;line-height:1.25}
+    .tracker input{font-size:13px}
+  }
+
+  @media print{
+    @page{size:letter portrait;margin:.5in}
+    body{background:#fff;padding:0;display:block}
+    .sheet{width:920px;height:1190.6px;border:0;zoom:.78261!important;background:#fff}
+    .setup,button,.handle{display:none!important}
+    /* ink-light: pale tints, a solid spine per band, dark text throughout */
+    .band{color:var(--ink)!important;border:1px solid #B9B4AC!important;border-left:7px solid #333!important}
+    .b-sleep  {background:#EFF1F4!important;border-left-color:#16181C!important}
+    .b-morning{background:#FAEDE9!important;border-left-color:#9E3B2E!important}
+    .b-day    {background:#FFFFFF!important;border-left-color:#9AA3AD!important}
+    .b-evening{background:#F5F1EA!important;border-left-color:#8A7A66!important}
+    .b-power  {background:#EDF0F3!important;border-left-color:#5A6472!important}
+    .b-wind   {background:#F1F2F4!important;border-left-color:#3A3F47!important}
+    .btime{color:#5A5A5A!important}
+    .items span{background:#fff!important;border-color:#8E8E8E!important;color:var(--ink)!important}
+    .items .quiet{border-color:transparent!important;color:#666!important;opacity:1}
+    .tag{background:#fff!important;border:1.5px solid var(--ember)!important;
+         color:var(--ember)!important;font-weight:500}
+    .marker b{background:#fff!important}
+    .gutter div{border-top-color:#C2BDB5!important;color:#5A5A5A!important}
+    .tracker div{border-color:#A9A49C!important}
+    .tracker input{border-bottom-color:#777!important}
+    .tracker span{color:#4A4A4A!important}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header>
+    <svg viewBox="110 0 580 965" width="41" height="68" role="img" aria-label="Personal mark" style="flex-shrink:0">
+      <path d="M 472.22 188.15 A 262 262 0 1 1 327.78 188.15" fill="none" stroke="#16181C" stroke-width="34"></path>
+      <path d="M 482.80 244.90 A 212 212 0 1 1 317.20 244.90" fill="none" stroke="#16181C" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 16.88"></path>
+      <path fill-rule="evenodd" fill="#16181C" d="M 400 28 L 472 242 L 413 214 L 387 214 L 328 242 Z M 396.5 72 L 403.5 72 L 403.5 196 L 396.5 196 Z"></path>
+      <path fill="#16181C" d="M 387 200 L 413 200 L 413 605 L 400 575 L 387 605 Z"></path>
+      <path fill="#16181C" d="M 387 488 L 387 605 L 347 605 Z"></path>
+      <path fill="#16181C" d="M 413 488 L 413 605 L 453 605 Z"></path>
+      <rect x="188" y="745" width="22" height="135" rx="11" fill="#16181C"></rect>
+      <rect x="268.4" y="745" width="22" height="135" rx="11" fill="#16181C"></rect>
+      <rect x="348.8" y="745" width="22" height="135" rx="11" fill="#16181C"></rect>
+      <rect x="429.2" y="745" width="22" height="135" rx="11" fill="#16181C"></rect>
+      <rect x="509.6" y="745" width="22" height="135" rx="11" fill="#16181C"></rect>
+      <rect x="590" y="745" width="22" height="135" rx="11" fill="#16181C"></rect>
+      <rect x="138" y="905" width="524" height="30" fill="#16181C"></rect>
+    </svg>
+    <h1>Super Schedule</h1>
+    <div class="sun" id="sunout">&nbsp;</div>
+  </header>
+
+  <div class="setup">
+    <label>Date <input type="date" id="date"></label>
+    <label>ZIP <input type="text" id="zip" inputmode="numeric" maxlength="5"></label>
+    <button id="reset">Reset to default</button>
+    <span id="hint">Drag any band edge, or tab to one and use the arrow keys. Click any item to retype it.</span>
+  </div>
+
+  <div class="grid">
+    <div class="gutter" id="gutter"></div>
+    <div class="bands" id="bands"></div>
+  </div>
+
+  <div class="tracker">
+    <div><span>HOURS SLEPT <em>last night</em></span><input id="t0" inputmode="decimal"></div>
+    <div><span>DRINKS <em>day before</em></span><input id="t1" inputmode="numeric"></div>
+    <div><span>FIBER <em>g, minimum</em></span><input id="t2" inputmode="decimal"></div>
+    <div><span>STEPS <em>at EOD</em></span><input id="t3" inputmode="numeric"></div>
+    <div><span>FOOD LOGGED <em>Y / N</em></span><input id="t4"></div>
+  </div>
+
+</div>
+
+<script>var ZIP3="005,40.815,-73.045|006,18.316,-66.892|007,18.147,-66.12|008,17.749,-64.789|009,18.428,-66.106|010,42.259,-72.606|011,42.116,-72.589|012,42.356,-73.228|013,42.596,-72.568|014,42.58,-71.752|015,42.2,-71.794|016,42.263,-71.802|017,42.384,-71.458|018,42.632,-71.162|019,42.598,-70.908|020,42.151,-71.135|021,42.35,-71.074|022,42.35,-71.06|023,42.026,-70.911|024,42.355,-71.213|025,41.617,-70.611|026,41.689,-70.162|027,41.735,-71.076|028,41.687,-71.541|029,41.823,-71.425|030,42.861,-71.471|031,42.994,-71.455|032,43.494,-71.649|033,43.25,-71.535|034,42.898,-72.202|035,44.4,-71.479|036,43.169,-72.36|037,43.644,-72.127|038,43.262,-71.051|039,43.172,-70.712|040,43.741,-70.549|041,43.661,-70.255|042,44.279,-70.315|043,44.311,-69.783|044,45.141,-68.731|045,43.906,-69.594|046,44.488,-68.128|047,46.759,-68.219|048,44.112,-69.114|049,44.697,-69.62|050,43.817,-72.376|051,43.268,-72.6|052,43.067,-73.159|053,42.936,-72.729|054,44.541,-73.082|055,42.647,-71.184|056,44.264,-72.577|057,43.644,-73.054|058,44.658,-72.108|059,44.976,-71.693|060,41.872,-72.775|061,41.786,-72.719|062,41.839,-72.09|063,41.471,-72.053|064,41.421,-72.8|065,41.308,-72.928|066,41.18,-73.202|067,41.594,-73.088|068,41.169,-73.42|069,41.053,-73.539|070,40.778,-74.251|071,40.736,-74.177|072,40.665,-74.223|073,40.732,-74.075|074,41.03,-74.274|075,40.925,-74.173|076,40.925,-74.028|077,40.306,-74.068|078,40.916,-74.752|079,40.733,-74.492|080,39.829,-75.017|081,39.93,-75.086|082,39.271,-74.701|083,39.452,-75.027|084,39.355,-74.452|085,40.304,-74.651|086,40.273,-74.712|087,39.977,-74.151|088,40.539,-74.556|089,40.483,-74.449|099,0.0,0.0|100,40.75,-73.988|101,40.763,-73.977|102,40.714,-74.006|103,40.601,-74.147|104,40.845,-73.882|105,41.212,-73.791|106,41.037,-73.764|107,40.949,-73.861|108,40.911,-73.786|109,41.27,-74.139|110,40.755,-73.692|111,40.753,-73.928|112,40.648,-73.952|113,40.748,-73.846|114,40.687,-73.797|115,40.706,-73.638|116,40.601,-73.82|117,40.794,-73.257|118,40.765,-73.523|119,40.926,-72.577|120,42.684,-73.906|121,42.642,-73.786|122,42.653,-73.756|123,42.814,-73.94|124,42.095,-74.165|125,41.675,-73.888|126,41.732,-73.803|127,41.69,-74.774|128,43.49,-73.7|129,44.623,-73.8|130,43.023,-76.178|131,43.062,-76.282|132,43.043,-76.149|133,43.044,-75.261|134,43.097,-75.315|135,43.101,-75.232|136,44.265,-75.601|137,42.257,-75.654|138,42.367,-75.538|139,42.115,-75.888|140,42.77,-78.634|141,42.746,-78.715|142,42.886,-78.867|143,43.094,-79.038|144,42.958,-77.663|145,42.976,-77.462|146,43.165,-77.627|147,42.188,-78.947|148,42.327,-77.027|149,42.094,-76.808|150,40.557,-80.017|151,40.404,-79.864|152,40.434,-80.025|153,40.033,-80.167|154,39.968,-79.812|155,39.991,-78.989|156,40.311,-79.558|157,40.702,-79.025|158,41.269,-78.703|159,40.362,-78.868|160,40.921,-79.897|161,41.138,-80.361|162,40.969,-79.357|163,41.587,-79.505|164,41.895,-80.098|165,42.129,-80.067|166,40.485,-78.372|167,41.819,-78.539|168,40.949,-78.01|169,41.843,-77.267|170,40.381,-77.0|171,40.272,-76.878|172,40.035,-77.735|173,39.881,-76.877|174,39.96,-76.713|175,40.052,-76.208|176,40.033,-76.301|177,41.247,-77.06|178,40.864,-76.822|179,40.701,-76.237|180,40.655,-75.48|181,40.602,-75.478|182,40.926,-75.969|183,41.088,-75.271|184,41.552,-75.407|185,41.406,-75.665|186,41.336,-76.045|187,41.272,-75.88|188,41.803,-76.091|189,40.336,-75.149|190,40.002,-75.282|191,40.001,-75.15|192,40.002,-75.118|193,39.953,-75.726|194,40.158,-75.41|195,40.415,-75.851|196,40.338,-75.935|197,39.593,-75.65|198,39.746,-75.547|199,38.886,-75.501|200,38.893,-77.015|201,38.958,-77.564|202,38.893,-77.015|203,38.893,-77.015|204,38.893,-77.015|205,38.893,-77.018|206,38.371,-76.726|207,38.89,-76.878|208,39.139,-77.154|209,38.991,-77.026|210,39.439,-76.594|211,39.419,-76.654|212,39.292,-76.621|214,38.983,-76.521|215,39.592,-78.94|216,38.939,-76.046|217,39.493,-77.496|218,38.322,-75.651|219,39.605,-75.94|220,38.86,-77.27|221,38.832,-77.26|222,38.881,-77.1|223,38.804,-77.081|224,38.179,-77.126|225,38.064,-76.912|226,39.037,-78.191|227,38.463,-78.149|228,38.556,-78.818|229,38.04,-78.558|230,37.559,-76.903|231,37.521,-76.94|232,37.524,-77.471|233,37.485,-75.891|234,36.997,-75.978|235,36.889,-76.264|236,37.08,-76.431|237,36.836,-76.35|238,37.007,-77.427|239,37.012,-78.445|240,37.274,-79.958|241,37.121,-80.068|242,36.824,-82.42|243,36.817,-81.11|244,38.102,-79.32|245,37.25,-79.158|246,37.202,-81.861|247,37.397,-81.243|248,37.446,-81.637|249,37.783,-80.463|250,38.173,-81.438|251,38.185,-81.454|252,38.705,-81.588|253,38.35,-81.633|254,39.376,-77.963|255,38.256,-82.146|256,37.766,-82.0|257,38.413,-82.277|258,37.761,-81.208|259,37.775,-81.077|260,40.178,-80.596|261,39.215,-81.32|262,38.79,-80.053|263,39.259,-80.437|264,39.283,-80.435|265,39.576,-80.137|266,38.404,-80.798|267,39.338,-78.893|268,38.986,-79.054|270,36.256,-80.394|271,36.067,-80.238|272,35.954,-79.706|273,35.952,-79.66|274,36.073,-79.792|275,35.808,-78.565|276,35.798,-78.625|277,36.034,-78.887|278,35.828,-77.424|279,36.226,-76.115|280,35.357,-81.095|281,35.285,-80.682|282,35.227,-80.822|283,35.022,-79.005|284,34.297,-78.109|285,35.015,-77.131|286,36.066,-81.365|287,35.424,-82.556|288,35.62,-82.529|289,35.042,-83.938|290,34.014,-80.811|291,33.895,-80.929|292,34.006,-80.985|293,34.93,-81.923|294,32.934,-80.023|295,34.056,-79.449|296,34.751,-82.494|297,34.886,-80.99|298,33.522,-81.797|299,32.543,-80.868|300,33.913,-84.18|301,34.067,-84.846|302,33.345,-84.442|303,33.804,-84.388|304,32.392,-82.109|305,34.504,-83.707|306,33.929,-83.302|307,34.793,-85.039|308,33.373,-82.381|309,33.46,-82.085|310,32.583,-83.505|311,33.844,-84.474|312,32.812,-83.657|313,31.87,-81.399|314,32.009,-81.088|315,31.306,-82.118|316,30.988,-83.232|317,31.538,-83.925|318,32.608,-84.743|319,32.491,-84.94|320,30.121,-82.039|321,29.235,-81.406|322,30.331,-81.654|323,30.438,-84.319|324,30.482,-85.604|325,30.448,-87.18|326,29.647,-82.373|327,28.745,-81.304|328,28.539,-81.336|329,28.051,-80.606|330,25.985,-80.275|331,25.774,-80.225|332,25.774,-80.194|333,26.122,-80.182|334,26.621,-80.106|335,28.013,-82.273|336,27.94,-82.439|337,27.887,-82.725|338,27.979,-81.727|339,26.643,-81.936|341,26.148,-81.726|342,27.336,-82.472|344,29.006,-82.33|346,28.272,-82.681|347,28.549,-81.632|349,27.291,-80.355|350,33.584,-86.754|351,33.512,-86.623|352,33.521,-86.81|354,33.207,-87.642|355,33.93,-87.621|356,34.699,-87.248|357,34.751,-86.394|358,34.734,-86.564|359,34.259,-85.958|360,32.157,-86.189|361,32.326,-86.242|362,33.652,-85.753|363,31.281,-85.537|364,31.424,-87.214|365,30.852,-87.919|366,30.685,-88.096|367,32.295,-87.426|368,32.578,-85.324|369,32.209,-88.268|370,36.118,-86.781|371,36.095,-86.539|372,36.167,-86.785|373,35.24,-85.218|374,35.045,-85.308|375,35.159,-90.02|376,36.369,-82.377|377,36.158,-84.009|378,36.106,-83.741|379,35.985,-83.962|380,35.338,-89.484|381,35.181,-89.972|382,36.295,-88.696|383,35.612,-88.545|384,35.209,-87.296|385,36.184,-85.446|386,34.598,-89.933|387,33.56,-90.826|388,34.278,-88.636|389,33.775,-89.992|390,32.399,-90.172|391,32.386,-90.115|392,32.299,-90.185|393,32.421,-88.733|394,31.343,-89.295|395,30.407,-89.068|396,31.373,-90.476|397,33.541,-88.82|398,31.307,-84.604|399,33.751,-84.394|400,38.224,-85.355|401,37.892,-86.185|402,38.189,-85.677|403,38.047,-84.148|404,37.525,-84.338|405,38.028,-84.472|406,38.234,-84.875|407,37.021,-84.107|408,36.876,-83.321|409,36.891,-83.75|410,38.777,-84.479|411,38.37,-82.928|412,37.84,-82.742|413,37.566,-83.581|414,37.882,-83.105|415,37.448,-82.341|416,37.513,-82.717|417,37.24,-83.2|418,37.193,-82.874|420,36.92,-88.582|421,36.888,-86.046|422,36.917,-86.985|423,37.492,-87.052|424,37.494,-87.644|425,37.157,-84.631|426,36.733,-84.499|427,37.373,-85.731|430,40.145,-82.851|431,39.738,-82.889|432,39.969,-83.011|433,40.523,-83.322|434,41.496,-83.359|435,41.467,-84.062|436,41.678,-83.503|437,39.857,-81.62|438,40.275,-81.872|439,40.184,-80.841|440,41.533,-81.34|441,41.484,-81.673|442,41.131,-81.54|443,41.076,-81.521|444,41.101,-80.756|445,41.096,-80.655|446,40.656,-81.414|447,40.811,-81.373|448,41.037,-82.726|449,40.761,-82.516|450,39.41,-84.55|451,39.155,-83.949|452,39.167,-84.538|453,39.974,-84.328|454,39.751,-84.2|455,39.926,-83.811|456,38.894,-82.812|457,39.399,-81.838|458,40.834,-84.177|459,39.167,-84.538|460,40.13,-86.023|461,39.649,-86.182|462,39.779,-86.133|463,41.471,-87.209|464,41.58,-87.338|465,41.453,-86.007|466,41.676,-86.253|467,41.227,-85.179|468,41.094,-85.071|469,40.677,-86.119|470,39.15,-85.072|471,38.345,-85.94|472,39.025,-85.745|473,40.047,-85.211|474,39.088,-86.602|475,38.365,-86.975|476,38.172,-87.412|477,37.997,-87.575|478,39.471,-87.364|479,40.389,-86.979|480,42.598,-82.93|481,42.253,-83.476|482,42.347,-83.101|483,42.637,-83.352|484,43.185,-83.311|485,43.011,-83.7|486,43.735,-84.211|487,43.733,-83.573|488,43.024,-84.736|489,42.733,-84.556|490,42.245,-85.546|491,41.874,-86.491|492,42.037,-84.383|493,43.224,-85.521|494,43.179,-86.151|495,42.974,-85.624|496,44.607,-85.619|497,45.441,-84.624|498,46.051,-87.42|499,46.775,-88.629|500,41.726,-93.645|501,41.673,-93.445|502,41.581,-93.657|503,41.673,-93.572|504,43.207,-93.37|505,42.726,-94.404|506,42.612,-92.481|507,42.474,-92.318|508,40.949,-94.523|509,41.673,-93.572|510,42.619,-95.909|511,42.503,-96.383|512,43.266,-95.986|513,43.302,-95.12|514,42.09,-95.07|515,41.462,-95.552|516,40.741,-95.362|520,42.5,-90.962|521,43.136,-91.773|522,41.903,-91.691|523,41.962,-91.772|524,42.064,-91.613|525,40.956,-92.41|526,40.855,-91.439|527,41.686,-90.726|528,41.562,-90.606|530,43.395,-88.192|531,42.697,-88.22|532,43.041,-87.935|534,42.727,-87.799|535,42.97,-89.555|537,43.07,-89.424|538,42.832,-90.709|539,43.59,-89.471|540,45.062,-92.537|541,44.804,-88.244|542,44.495,-87.623|543,44.494,-88.02|544,44.893,-89.785|545,45.916,-89.846|546,43.906,-90.936|547,44.811,-91.52|548,45.862,-91.716|549,44.192,-88.763|550,45.021,-92.993|551,44.961,-93.106|553,44.943,-93.802|554,44.98,-93.266|555,45.016,-93.8|556,47.542,-91.21|557,47.259,-92.731|558,46.783,-92.107|559,43.915,-92.397|560,44.008,-93.936|561,43.882,-95.767|562,44.982,-95.678|563,45.712,-94.458|564,46.508,-94.533|565,46.873,-96.084|566,47.744,-94.483|567,48.448,-96.37|569,0.0,0.0|570,43.446,-96.962|571,43.6,-96.731|572,45.041,-97.072|573,43.769,-98.376|574,45.385,-98.514|575,43.644,-100.381|576,45.561,-101.332|577,44.095,-103.217|580,46.686,-97.293|581,46.877,-96.79|582,48.151,-97.543|583,48.323,-99.141|584,46.996,-98.88|585,46.808,-100.789|586,46.822,-102.787|587,48.335,-101.36|588,48.251,-103.542|590,45.738,-108.827|591,45.783,-108.501|592,48.401,-105.162|593,46.407,-105.209|594,47.572,-111.289|595,48.58,-109.267|596,46.593,-112.03|597,45.67,-112.214|598,46.981,-114.119|599,48.365,-114.327|600,42.201,-87.967|601,41.948,-88.135|602,42.048,-87.686|603,41.891,-87.794|604,41.555,-87.825|605,41.764,-88.243|606,41.852,-87.678|607,41.964,-87.811|608,41.697,-87.719|609,40.827,-87.888|610,42.255,-89.515|611,42.319,-89.094|612,41.491,-90.358|613,41.339,-89.216|614,40.889,-90.401|615,40.681,-89.653|616,40.713,-89.612|617,40.511,-88.954|618,40.111,-88.164|619,39.697,-88.169|620,39.07,-90.069|622,38.514,-89.81|623,40.033,-91.088|624,39.063,-88.14|625,39.762,-89.191|626,39.846,-89.97|627,39.758,-89.606|628,38.311,-88.769|629,37.575,-89.083|630,38.451,-90.568|631,38.645,-90.25|633,38.902,-90.996|634,39.948,-91.739|635,40.251,-92.586|636,37.682,-90.646|637,37.306,-89.72|638,36.519,-89.819|639,36.828,-90.451|640,39.1,-94.282|641,39.1,-94.577|644,40.186,-94.669|645,39.762,-94.841|646,39.801,-93.551|647,38.083,-94.244|648,37.024,-94.435|649,39.025,-94.574|650,38.457,-92.383|651,38.577,-92.174|652,39.157,-92.346|653,38.724,-93.23|654,37.768,-91.891|655,37.685,-91.856|656,36.941,-93.248|657,36.97,-93.106|658,37.213,-93.299|660,38.933,-95.119|661,39.099,-94.698|662,38.965,-94.714|664,39.44,-95.962|665,39.273,-96.036|666,39.045,-95.682|667,37.604,-94.989|668,38.367,-96.37|669,39.79,-97.64|670,37.578,-97.514|671,37.491,-97.446|672,37.694,-97.335|673,37.182,-95.717|674,38.913,-97.672|675,38.215,-98.775|676,39.324,-99.332|677,39.353,-101.033|678,37.781,-100.615|679,37.109,-101.335|680,41.383,-96.444|681,41.259,-95.961|683,40.475,-96.822|684,40.527,-96.588|685,40.815,-96.689|686,41.461,-97.488|687,42.402,-97.541|688,41.097,-98.958|689,40.322,-98.737|690,40.269,-100.748|691,41.198,-101.537|692,42.806,-100.621|693,41.992,-103.162|700,29.96,-90.153|701,29.955,-90.075|703,29.693,-90.773|704,30.527,-90.177|705,30.22,-92.076|706,30.264,-93.228|707,30.538,-91.136|708,30.486,-91.082|710,32.514,-93.454|711,32.608,-93.753|712,32.527,-92.074|713,31.268,-92.054|714,31.564,-92.836|716,33.664,-91.793|717,33.436,-92.761|718,33.701,-93.809|719,34.419,-93.421|720,34.992,-92.032|721,34.841,-92.189|722,34.752,-92.366|723,35.104,-90.556|724,36.033,-90.734|725,36.063,-91.785|726,36.225,-92.842|727,36.172,-94.176|728,35.3,-93.397|729,35.386,-94.328|730,35.286,-97.636|731,35.498,-97.506|733,30.326,-97.771|734,34.229,-97.179|735,34.592,-98.615|736,35.452,-99.215|737,36.382,-98.073|738,36.435,-99.478|739,36.742,-101.347|740,36.189,-96.062|741,36.14,-95.991|743,36.5,-94.929|744,35.662,-95.495|745,34.666,-95.7|746,36.697,-97.151|747,34.01,-95.433|748,35.232,-96.718|749,35.17,-94.653|750,32.986,-96.778|751,32.595,-96.467|752,32.781,-96.785|753,32.767,-96.778|754,33.38,-95.792|755,33.338,-94.261|756,32.508,-94.713|757,32.304,-95.301|758,31.497,-95.709|759,31.327,-94.422|760,32.736,-97.225|761,32.771,-97.291|762,33.378,-97.221|763,33.864,-98.6|764,32.468,-98.402|765,31.089,-97.542|766,31.781,-96.986|767,31.553,-97.17|768,31.446,-99.321|769,31.452,-100.482|770,29.76,-95.412|772,29.834,-95.434|773,30.312,-95.417|774,29.55,-95.917|775,29.556,-95.055|776,30.067,-94.101|777,30.087,-94.133|778,30.652,-96.341|779,28.848,-96.961|780,29.066,-98.87|781,29.257,-97.982|782,29.438,-98.466|783,27.782,-97.792|784,27.777,-97.408|785,26.245,-98.014|786,30.339,-97.819|787,30.326,-97.747|788,29.343,-99.839|789,29.919,-96.796|790,35.43,-101.731|791,35.23,-101.875|792,34.238,-100.785|793,33.592,-102.249|794,33.578,-101.858|795,32.629,-100.118|796,32.449,-99.733|797,31.852,-102.355|798,30.83,-104.622|799,31.759,-106.415|800,39.803,-105.015|801,39.566,-104.938|802,39.739,-104.985|803,40.02,-105.262|804,39.765,-105.817|805,40.443,-105.087|806,40.378,-104.712|807,40.583,-103.117|808,38.997,-103.913|809,38.834,-104.816|810,38.084,-103.875|811,37.284,-106.026|812,38.478,-106.147|813,37.355,-108.472|814,38.419,-107.932|815,39.079,-108.549|816,39.561,-107.325|820,41.192,-104.841|821,44.568,-110.441|822,42.239,-104.518|823,41.724,-107.176|824,44.48,-108.403|825,43.02,-108.646|826,42.899,-106.357|827,44.356,-104.661|828,44.704,-106.884|829,41.587,-109.859|830,43.592,-110.742|831,42.701,-110.923|832,42.719,-112.246|833,42.689,-114.306|834,43.853,-111.945|835,46.242,-116.312|836,43.725,-116.446|837,43.595,-116.244|838,47.59,-116.581|840,40.55,-111.74|841,40.692,-111.905|842,41.25,-111.982|843,41.738,-111.994|844,41.255,-111.957|845,39.0,-110.411|846,39.494,-111.817|847,37.678,-112.688|850,33.448,-112.074|851,33.007,-111.548|852,33.385,-111.79|853,33.581,-112.404|855,33.221,-110.286|856,31.673,-110.383|857,32.222,-110.927|859,34.262,-109.991|860,35.543,-111.456|863,34.67,-112.308|864,35.16,-114.317|865,36.115,-109.404|870,35.129,-106.696|871,35.056,-106.673|873,35.513,-108.674|874,36.741,-108.179|875,36.131,-105.938|876,32.99,-106.975|877,35.986,-105.111|878,34.08,-107.63|879,32.906,-107.276|880,32.324,-107.628|881,34.327,-103.336|882,32.813,-104.079|883,33.331,-105.651|884,35.456,-103.778|885,31.695,-106.3|888,0.0,0.0|889,36.04,-114.984|890,36.259,-115.117|891,36.175,-115.137|893,39.278,-114.989|894,39.474,-119.356|895,39.53,-119.814|897,39.168,-119.776|898,40.906,-115.534|900,34.052,-118.258|901,34.01,-118.19|902,33.941,-118.36|903,33.96,-118.35|904,34.02,-118.491|905,33.799,-118.299|906,33.934,-118.033|907,33.802,-118.163|908,33.785,-118.188|910,34.165,-118.131|911,34.148,-118.144|912,34.147,-118.255|913,34.228,-118.543|914,34.187,-118.449|915,34.181,-118.309|916,34.172,-118.379|917,34.068,-117.861|918,34.095,-118.127|919,32.669,-116.998|920,33.139,-117.19|921,32.715,-117.157|922,33.738,-116.242|923,34.258,-117.2|924,34.108,-117.29|925,33.785,-117.231|926,33.643,-117.784|927,33.736,-117.86|928,33.84,-117.871|930,34.278,-119.146|931,34.421,-119.708|932,35.998,-119.252|933,35.316,-118.993|934,35.221,-120.617|935,35.132,-118.058|936,36.825,-119.652|937,36.746,-119.64|938,36.746,-119.64|939,36.596,-121.665|940,37.448,-122.287|941,37.775,-122.419|942,38.582,-121.494|943,37.442,-122.143|944,37.551,-122.323|945,37.918,-122.047|946,37.804,-122.265|947,37.871,-122.274|948,37.938,-122.342|949,38.034,-122.594|950,37.099,-121.956|951,37.33,-121.887|952,38.093,-121.205|953,37.647,-120.752|954,38.816,-122.971|955,40.727,-124.014|956,38.671,-121.278|957,38.782,-120.992|958,38.582,-121.448|959,39.483,-121.545|960,40.738,-122.326|961,39.755,-120.181|967,20.851,-156.424|968,21.308,-157.858|969,13.474,144.798|970,45.42,-122.535|971,45.529,-123.312|972,45.523,-122.676|973,44.796,-123.051|974,43.702,-123.32|975,42.383,-123.055|976,42.293,-121.422|977,44.058,-121.135|978,45.34,-118.671|979,43.933,-117.49|980,47.559,-122.201|981,47.606,-122.332|982,48.409,-122.285|983,47.424,-122.611|984,47.228,-122.444|985,46.962,-123.041|986,45.817,-122.624|988,47.721,-119.982|989,46.602,-120.541|990,47.638,-117.379|991,47.926,-117.952|992,47.654,-117.432|993,46.275,-119.098|994,46.134,-117.064|995,61.214,-149.9|996,59.529,-156.711|997,64.84,-147.897|998,58.289,-134.615|999,55.553,-132.353";</script>
+<script>
+(function(){
+  "use strict";
+  var TOP = 1, SPAN = 24, KEY = "theday.v3";
+
+  var ZIPMAP = (function(){
+    var m = {}, a = ZIP3.split("|"), i, p;
+    for(i = 0; i < a.length; i++){ p = a[i].split(","); m[p[0]] = [+p[1], +p[2]]; }
+    return m;
+  })();
+
+  var ITEMS_V = 4;   // bump when the default chip text changes
+
+  var DEF = { bounds:[6, 8, 17.5, 19, 20, 22], caffeine:15, screens:21, zip:"07086" };
+
+  var BANDS = [
+    {name:"Sleep",      cls:"b-sleep",   items:[]},
+    {name:"Morning",    cls:"b-morning", items:["Up","Bed made, first thing","Workout","Health routine","Shower, shave, skin, hair"]},
+    {name:"Day",        cls:"b-day",     items:["8,000 steps","Eat what you prepped"]},
+    {name:"Evening",    cls:"b-evening", items:["Close relationships","Hobbies","Cooking"]},
+    {name:"Power hour", cls:"b-power",   items:["10 min mobility","10 min meditate","Review finances","10 min journal","10 pages reading","Log the day"]},
+    {name:"Wind down",  cls:"b-wind",    items:["Clean apartment","skincare before bed"]},
+    {name:"Sleep",      cls:"b-sleep",   items:["Lights out"]}
+  ];
+  var TAG   = {"Log the day":1, "Lights out":1};
+  var QUIET = {"skincare before bed":1};
+
+  function todayISO(){
+    var n = new Date();
+    return n.getFullYear() + "-" + String(n.getMonth()+1).padStart(2,"0") + "-" + String(n.getDate()).padStart(2,"0");
+  }
+
+  var S = (function(){
+    var d = { bounds:DEF.bounds.slice(), caffeine:DEF.caffeine, screens:DEF.screens,
+              zip:DEF.zip, date:todayISO(),
+              iv:ITEMS_V, items:BANDS.map(function(b){ return b.items.slice(); }),
+              track:["","","","",""] };
+    try{
+      var p = JSON.parse(localStorage.getItem(KEY) || "null");
+      if(p){
+        if(p.bounds && p.bounds.length === 6) d.bounds = p.bounds;
+        if(typeof p.caffeine === "number") d.caffeine = p.caffeine;
+        if(typeof p.screens === "number") d.screens = p.screens;
+        if(typeof p.zip === "string") d.zip = p.zip;
+        if(p.date) d.date = p.date;
+        if(p.items && p.items.length === 7 && p.iv === ITEMS_V) d.items = p.items;
+        if(p.track && p.track.length === 5) d.track = p.track;
+      }
+    }catch(e){}
+    return d;
+  })();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+  function pct(t){ return (t - TOP) / SPAN * 100; }
+  function fmt(t){
+    t = ((t % 24) + 24) % 24;
+    var h = Math.floor(t), m = Math.round((t - h) * 60);
+    if(m === 60){ h += 1; m = 0; }
+    var ap = h < 12 ? "AM" : "PM", h12 = (h % 12 === 0) ? 12 : h % 12;
+    return h12 + ":" + String(m).padStart(2,"0") + " " + ap;
+  }
+
+  function sunTimes(y, mo, dy, lat, lon){
+    var r = Math.PI/180;
+    var a = Math.floor((14-mo)/12), yy = y+4800-a, mm = mo+12*a-3;
+    var jdn = dy + Math.floor((153*mm+2)/5) + 365*yy + Math.floor(yy/4) - Math.floor(yy/100) + Math.floor(yy/400) - 32045;
+    var n = (jdn - 2451545) + 0.0008, Js = n - lon/360;
+    var M = (357.5291 + 0.98560028*Js) % 360;
+    var C = 1.9148*Math.sin(M*r) + 0.0200*Math.sin(2*M*r) + 0.0003*Math.sin(3*M*r);
+    var lam = (M + C + 282.9372) % 360;
+    var Jtr = Js + 0.0053*Math.sin(M*r) - 0.0069*Math.sin(2*lam*r);
+    var dec = Math.asin(Math.sin(lam*r) * Math.sin(23.4397*r));
+    var cw = (Math.sin(-0.833*r) - Math.sin(lat*r)*Math.sin(dec)) / (Math.cos(lat*r)*Math.cos(dec));
+    if(cw > 1 || cw < -1) return null;
+    var w = Math.acos(cw) / (2*Math.PI);
+    var off = -new Date(y, mo-1, dy).getTimezoneOffset()/60;
+    function toH(J){ var h = (((J % 1) + 1) % 1) * 24 + 12 + off; return ((h % 24) + 24) % 24; }
+    return { rise: toH(Jtr - w), set: toH(Jtr + w) };
+  }
+
+  var gutter = document.getElementById("gutter"), bands = document.getElementById("bands");
+  for(var i = 0; i < 24; i++){
+    var g = document.createElement("div");
+    g.style.top = (i/24*100) + "%";
+    g.textContent = fmt(TOP + i);
+    gutter.appendChild(g);
+  }
+
+  function render(){
+    bands.innerHTML = "";
+    var edges = [TOP].concat(S.bounds, [TOP + SPAN]);
+
+    // where the four lines land, so only the bands they cross reserve label space
+    var lines = [], sun = null, parts = (S.date || todayISO()).split("-");
+    var ll = ZIPMAP[(S.zip || "").slice(0,3)];
+    if(ll) sun = sunTimes(+parts[0], +parts[1], +parts[2], ll[0], ll[1]);
+    if(sun){
+      lines.push({t:sun.rise, cls:"", txt:"Sunrise " + fmt(sun.rise)});
+      lines.push({t:sun.set,  cls:"", txt:"Sunset "  + fmt(sun.set)});
+    }
+    lines.push({t:S.caffeine, cls:"m-caf drag-m", txt:"Caffeine off " + fmt(S.caffeine), key:"caffeine"});
+    lines.push({t:S.screens,  cls:"m-scr drag-m", txt:"Screens off "  + fmt(S.screens),  key:"screens"});
+
+    BANDS.forEach(function(b, i){
+      var a = edges[i], z = edges[i+1];
+      var el = document.createElement("div");
+      el.className = "band " + b.cls;
+      el.style.top = pct(a) + "%";
+      el.style.height = (pct(z) - pct(a)) + "%";
+
+      var sub = fmt(a) + " - " + fmt(z);
+      if(i === 0) sub = "until " + fmt(z);
+      if(i === BANDS.length - 1){
+        var inBed = (TOP + SPAN - S.bounds[5]) + (S.bounds[0] - TOP);
+        sub = fmt(a) + " - " + fmt(edges[1]) + "<br>" + (Math.round(inBed*10)/10) + " h in bed";
+      }
+      var nm = document.createElement("div");
+      nm.className = "bname";
+      nm.innerHTML = b.name + '<em class="btime">' + sub + "</em>";
+      el.appendChild(nm);
+
+      var box = document.createElement("div");
+      box.className = "items";
+      var crossed = lines.some(function(L){ var t = L.t < TOP ? L.t + 24 : L.t; return t > a && t < z; });
+      if(crossed) box.setAttribute("data-reserve", "1");   // width set below, from the real label
+      S.items[i].forEach(function(txt, k){
+        var s = document.createElement("span");
+        s.textContent = txt;
+        if(TAG[txt]) s.className = "tag";
+        if(QUIET[txt]) s.className = "quiet";
+        s.contentEditable = "true";
+        s.spellcheck = false;
+        s.addEventListener("keydown", function(e){
+          if(e.key === "Enter"){ e.preventDefault(); s.blur(); }          // no <br> in a chip
+          else if(e.key === "Escape"){ e.preventDefault(); s.textContent = txt; s.blur(); }
+        });
+        s.addEventListener("paste", function(e){                           // plain text only
+          e.preventDefault();
+          var cd = e.clipboardData || window.clipboardData;
+          var txtIn = (cd ? cd.getData("text") : "").replace(/\s+/g, " ");
+          try{ document.execCommand("insertText", false, txtIn); }
+          catch(err){ s.textContent = (s.textContent + txtIn).replace(/\s+/g, " "); }
+        });
+        s.addEventListener("blur", function(){
+          S.items[i][k] = s.textContent.replace(/\s+/g, " ").trim() || txt;
+          s.textContent = S.items[i][k];
+          save();
+        });
+        box.appendChild(s);
+      });
+      el.appendChild(box);
+      bands.appendChild(el);
+    });
+
+    S.bounds.forEach(function(t, i){
+      var h = document.createElement("div");
+      h.className = "handle";
+      h.style.top = pct(t) + "%";
+      var clampSet = function(v){
+        var lo = (i === 0 ? TOP : S.bounds[i-1]) + 0.25;
+        var hi = (i === S.bounds.length-1 ? TOP + SPAN : S.bounds[i+1]) - 0.25;
+        S.bounds[i] = Math.max(lo, Math.min(hi, v));
+      };
+      h.addEventListener("pointerdown", grab(clampSet));
+      keyable(h, "Start of " + BANDS[i+1].name,
+              function(){ return S.bounds[i]; }, clampSet);
+      bands.appendChild(h);
+    });
+
+    lines.forEach(function(L){
+      var t = L.t < TOP ? L.t + 24 : L.t;
+      var m = document.createElement("div");
+      m.className = "marker " + L.cls;
+      m.style.top = pct(t) + "%";
+      m.innerHTML = "<b>" + L.txt + "</b>";
+      if(L.key){
+        m.addEventListener("pointerdown", grab(function(v){ S[L.key] = v; }));
+        (function(key, lbl){
+          keyable(m, lbl, function(){ return S[key]; }, function(v){ S[key] = v; });
+        })(L.key, L.key === "caffeine" ? "Caffeine cutoff" : "Screens cutoff");
+      }
+      bands.appendChild(m);
+    });
+
+    // reserve exactly as much room as the widest marker label actually needs,
+    // so chips never slide under one whatever the text or the screen size
+    var wide = 0;
+    [].forEach.call(bands.querySelectorAll(".marker b"), function(x){
+      if(x.offsetWidth > wide) wide = x.offsetWidth;
+    });
+    [].forEach.call(bands.querySelectorAll("[data-reserve]"), function(x){
+      x.style.marginRight = (wide + 10) + "px";
+    });
+
+    // if a band's chips would overflow its height (narrow screens, missing
+    // webfont), step that band's chip size down rather than clip the row
+    [].forEach.call(bands.querySelectorAll(".band"), function(bd){
+      var box = bd.querySelector(".items");
+      if(!box || !box.children.length) return;
+      var fs = parseFloat(getComputedStyle(box).fontSize) || 12;
+      while(bd.scrollHeight > bd.clientHeight && fs > 8.5){   // measure the whole band,
+        fs -= 0.5;                                            // which is a column on mobile
+        box.style.fontSize = fs + "px";
+      }
+    });
+
+    var out = document.getElementById("sunout");
+    if(sun){
+      out.innerHTML = "Sunrise " + fmt(sun.rise) + " &middot; Sunset " + fmt(sun.set) +
+                      "<br>" + (Math.round((sun.set - sun.rise) * 10)/10) + " h of daylight";
+    } else if(!ll){
+      out.textContent = "Unknown ZIP code";
+    } else {
+      out.textContent = "No sunrise or sunset here today";
+    }
+  }
+
+  function yToTime(clientY){
+    var r = bands.getBoundingClientRect();
+    var t = TOP + (clientY - r.top) / r.height * SPAN;
+    t = Math.round(t * 4) / 4;
+    return Math.max(TOP, Math.min(TOP + SPAN, t));
+  }
+
+  // Listeners go on window: render() rebuilds the handles each frame, so
+  // anything bound to the handle itself dies after the first move.
+  // keyboard equivalent of dragging, so the page works without a pointer
+  function keyable(el, label, get, set){
+    el.tabIndex = 0;
+    el.setAttribute("role", "slider");
+    el.setAttribute("aria-label", label);
+    el.setAttribute("aria-valuemin", "1");
+    el.setAttribute("aria-valuemax", "25");
+    el.setAttribute("aria-valuenow", String(get()));
+    el.setAttribute("aria-valuetext", fmt(get()));
+    el.addEventListener("keydown", function(e){
+      var step = e.shiftKey ? 1 : 0.25, v = get(), moved = true;
+      if(e.key === "ArrowUp" || e.key === "ArrowLeft") v -= step;
+      else if(e.key === "ArrowDown" || e.key === "ArrowRight") v += step;
+      else if(e.key === "PageUp") v -= 1;
+      else if(e.key === "PageDown") v += 1;
+      else if(e.key === "Home") v = TOP;
+      else if(e.key === "End") v = TOP + SPAN;
+      else moved = false;
+      if(!moved) return;
+      e.preventDefault();
+      set(Math.round(v * 4) / 4);
+      save();
+      var cls = el.className, top = el.style.top;
+      render();
+      var again = [].filter.call(bands.querySelectorAll(".handle,.drag-m"),
+                                 function(n){ return n.className === cls && n.style.top === top; })[0]
+               || [].filter.call(bands.querySelectorAll(".handle,.drag-m"),
+                                 function(n){ return n.getAttribute("aria-label") === label; })[0];
+      if(again) again.focus();
+    });
+  }
+
+  function grab(onMove){
+    return function(ev){
+      ev.preventDefault();
+      document.body.style.userSelect = "none";
+      function move(e){ onMove(yToTime(e.clientY)); render(); }
+      function up(){
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        document.body.style.userSelect = "";
+        save();
+      }
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+    };
+  }
+
+  var dEl = document.getElementById("date"), zEl = document.getElementById("zip");
+  dEl.value = S.date; zEl.value = S.zip;
+  dEl.addEventListener("change", function(){ S.date = dEl.value || todayISO(); save(); render(); });
+  zEl.addEventListener("input", function(){
+    var v = zEl.value.replace(/\D/g, "").slice(0,5);
+    zEl.value = v;
+    if(v.length >= 3){ S.zip = v; save(); render(); }
+  });
+
+  ["t0","t1","t2","t3","t4"].forEach(function(id, i){
+    var el = document.getElementById(id);
+    el.value = S.track[i] || "";
+    el.addEventListener("input", function(){ S.track[i] = el.value; save(); });
+  });
+
+  document.getElementById("reset").addEventListener("click", function(){
+    S.bounds = DEF.bounds.slice();
+    S.caffeine = DEF.caffeine;
+    S.screens = DEF.screens;
+    S.items = BANDS.map(function(b){ return b.items.slice(); });
+    save(); render();
+  });
+
+  // fit the fixed 920px sheet to narrow screens; zoom reflows, so the page
+  // height shrinks with it and pointer coordinates stay correct
+  var sheet = document.querySelector(".sheet");
+  function fit(){
+    if(window.innerWidth < 760){ sheet.style.removeProperty("zoom"); return; }  // mobile layout takes over
+    var z = Math.min(1, (window.innerWidth - 28) / 920);
+    if(z < 1) sheet.style.zoom = z > 0.3 ? z : 0.3;
+    else sheet.style.removeProperty("zoom");   // leave print CSS in charge
+  }
+  var rt;
+  window.addEventListener("resize", function(){
+    fit();
+    clearTimeout(rt);
+    rt = setTimeout(render, 120);              // re-run the chip fit pass at the new width
+  });
+  fit();
+
+  render();
+})();
+</script>
+</body>
+</html>
