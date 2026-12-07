@@ -182,6 +182,7 @@
   <div class="setup">
     <label>Date <input type="date" id="date"></label>
     <label>ZIP <input type="text" id="zip" inputmode="numeric" maxlength="5"></label>
+    <button id="print">Print</button>
     <button id="reset">Reset to default</button>
     <span id="hint">Drag any band edge, or tab to one and use the arrow keys. Click any item to retype it.</span>
   </div>
@@ -491,6 +492,10 @@
     var el = document.getElementById(id);
     el.value = S.track[i] || "";
     el.addEventListener("input", function(){ S.track[i] = el.value; save(); });
+  });
+
+  document.getElementById("print").addEventListener("click", function(){
+    try{ window.print(); }catch(err){}        // blocked inside a sandboxed preview; fine on a real page
   });
 
   document.getElementById("reset").addEventListener("click", function(){
