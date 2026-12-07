@@ -103,10 +103,14 @@
   .m-caf{border-top-color:var(--brown)}   .m-caf b{color:var(--brown)}
   .m-scr{border-top-color:var(--blue)}    .m-scr b{color:var(--blue)}
 
+  .premise{flex:0 0 auto;margin:7px 0 0;font-size:13px;line-height:1.45;color:var(--slate);max-width:62ch}
   .tracker{display:flex;gap:8px;margin-top:10px;flex:0 0 auto}
   .tracker div{flex:1 1 0;border:1px solid var(--rule);border-radius:3px;padding:6px 10px 5px;min-width:0}
   .tracker span{display:block;font-size:12px;letter-spacing:.4px;color:var(--slate);white-space:nowrap}
   .tracker em{font-style:normal;color:#9A958C}
+  .tracker b{font-weight:inherit;outline:none;cursor:text;border-bottom:1px solid transparent}
+  .tracker b:hover{border-bottom-style:dashed;border-bottom-color:currentColor}
+  .tracker b:focus{border-bottom-style:dashed;border-bottom-color:currentColor;outline:2px solid currentColor;outline-offset:2px}
   .tracker input{width:100%;font-family:inherit;font-size:14px;color:var(--ink);background:transparent;
                  border:0;border-bottom:1px solid var(--rule);padding:2px 0;outline:none}
   .tracker input:focus{border-bottom-color:var(--ember)}
@@ -148,7 +152,7 @@
     body{margin:0;padding:0;background:#fff;display:block}
     .sheet{width:920px;height:1190.6px;border:0;background:#fff;zoom:1!important;
            position:static;transform:none}
-    .setup,button,.handle{display:none!important}
+    .setup,button,.handle,.premise{display:none!important}
     /* ink-light: pale tints, a solid spine per band, dark text throughout */
     .band{color:var(--ink)!important;border:1px solid #B9B4AC!important;border-left:7px solid #333!important}
     .b-sleep  {background:#EFF1F4!important;border-left-color:#16181C!important}
@@ -166,6 +170,7 @@
     .gutter div{border-top-color:#C2BDB5!important;color:#5A5A5A!important}
     .tracker div{border-color:#A9A49C!important}
     .tracker input{border-bottom-color:#777!important}
+    .tracker b{border-bottom-color:transparent!important;outline:none!important}
     .tracker span{color:#4A4A4A!important}
   }
 </style>
@@ -194,10 +199,13 @@
     <div class="sun" id="sunout">&nbsp;</div>
   </header>
 
+  <p class="premise">Seven blocks, always in the same order. What goes in each one is yours. Only the edges move.</p>
+
   <div class="setup">
     <label>Date <input type="date" id="date"></label>
     <label>ZIP <input type="text" id="zip" inputmode="numeric" maxlength="5"></label>
     <button id="print">Print</button>
+    <button id="blank">Empty the blocks</button>
     <button id="reset">Reset to default</button>
     <span id="hint"><b>Click any item to type your own.</b> Drag a band edge to move it, or tab to an edge and use the arrow keys.</span>
   </div>
@@ -208,11 +216,11 @@
   </div>
 
   <div class="tracker">
-    <div><span>HOURS SLEPT <em>last night</em></span><input id="t0" inputmode="decimal"></div>
-    <div><span>DRINKS <em>day before</em></span><input id="t1" inputmode="numeric"></div>
-    <div><span>FIBER <em>g, minimum</em></span><input id="t2" inputmode="decimal"></div>
-    <div><span>STEPS <em>at EOD</em></span><input id="t3" inputmode="numeric"></div>
-    <div><span>FOOD LOGGED <em>Y / N</em></span><input id="t4"></div>
+    <div><span><b class="tlab"></b> <em>last night</em></span><input id="t0" inputmode="decimal"></div>
+    <div><span><b class="tlab"></b> <em>glasses</em></span><input id="t1" inputmode="numeric"></div>
+    <div><span><b class="tlab"></b> <em>Y / N</em></span><input id="t2"></div>
+    <div><span><b class="tlab"></b> <em>at EOD</em></span><input id="t3" inputmode="numeric"></div>
+    <div><span><b class="tlab"></b> <em>sessions</em></span><input id="t4" inputmode="numeric"></div>
   </div>
 
 </div>
@@ -230,21 +238,22 @@
     return m;
   })();
 
-  var ITEMS_V = 4;   // bump when the default chip text changes
+  var ITEMS_V = 5;   // bump when the default chip text changes
 
   var DEF = { bounds:[6, 8, 17.5, 19, 20, 22], caffeine:15, screens:21, zip:"07086" };
 
   var BANDS = [
     {name:"Sleep",      cls:"b-sleep",   items:[]},
-    {name:"Morning",    cls:"b-morning", items:["Up","Bed made, first thing","Workout","Health routine","Shower, shave, skin, hair"]},
-    {name:"Day",        cls:"b-day",     items:["8,000 steps","Eat what you prepped"]},
-    {name:"Evening",    cls:"b-evening", items:["Close relationships","Hobbies","Cooking"]},
-    {name:"Power hour", cls:"b-power",   items:["10 min mobility","10 min meditate","Review finances","10 min journal","10 pages reading","Log the day"]},
-    {name:"Wind down",  cls:"b-wind",    items:["Clean apartment","skincare before bed"]},
+    {name:"Morning",    cls:"b-morning", items:["Up","Bed made, first thing","Workout","Health routine","Get clean"]},
+    {name:"Day",        cls:"b-day",     items:["8,000 steps","Eat what you planned"]},
+    {name:"Evening",    cls:"b-evening", items:["Family and friends","Hobbies","Cooking"]},
+    {name:"Focus hour", cls:"b-power",   items:["10 min mobility","10 min meditate","Check your money","10 min journal","10 pages reading","Log the day"]},
+    {name:"Wind down",  cls:"b-wind",    items:["Tidy up","Wash up"]},
     {name:"Sleep",      cls:"b-sleep",   items:["Lights out"]}
   ];
+  var TLAB  = ["HOURS SLEPT","WATER","FOOD LOGGED","STEPS","WORKOUT"];
   var TAG   = {"Log the day":1, "Lights out":1};
-  var QUIET = {"skincare before bed":1};
+  var QUIET = {"Wash up":1};
 
   function todayISO(){
     var n = new Date();
@@ -255,7 +264,7 @@
     var d = { bounds:DEF.bounds.slice(), caffeine:DEF.caffeine, screens:DEF.screens,
               zip:DEF.zip, date:todayISO(),
               iv:ITEMS_V, items:BANDS.map(function(b){ return b.items.slice(); }),
-              track:["","","","",""] };
+              tlab:TLAB.slice(), track:["","","","",""] };
     try{
       var p = JSON.parse(localStorage.getItem(KEY) || "null");
       if(p){
@@ -265,6 +274,7 @@
         if(typeof p.zip === "string") d.zip = p.zip;
         if(p.date) d.date = p.date;
         if(p.items && p.items.length === 7 && p.iv === ITEMS_V) d.items = p.items;
+        if(p.tlab && p.tlab.length === 5 && p.iv === ITEMS_V) d.tlab = p.tlab;
         if(p.track && p.track.length === 5) d.track = p.track;
       }
     }catch(e){}
@@ -510,6 +520,26 @@
     el.addEventListener("input", function(){ S.track[i] = el.value; save(); });
   });
 
+  // the five metrics are examples, not prescriptions: retype them like any chip
+  [].forEach.call(document.querySelectorAll(".tracker b.tlab"), function(b, i){
+    b.textContent = S.tlab[i] || TLAB[i];
+    b.contentEditable = "true"; b.spellcheck = false;
+    b.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); b.blur(); }
+      else if(e.key === "Escape"){ e.preventDefault(); b.textContent = S.tlab[i]; b.blur(); }
+    });
+    b.addEventListener("paste", function(e){
+      e.preventDefault();
+      var cd = e.clipboardData || window.clipboardData;
+      try{ document.execCommand("insertText", false, (cd ? cd.getData("text") : "").replace(/\s+/g, " ")); }
+      catch(err){}
+    });
+    b.addEventListener("blur", function(){
+      S.tlab[i] = b.textContent.replace(/\s+/g, " ").trim().toUpperCase() || TLAB[i];
+      b.textContent = S.tlab[i]; save();
+    });
+  });
+
   document.getElementById("print").addEventListener("click", function(){
     try{ window.print(); }catch(err){}        // blocked inside a sandboxed preview; fine on a real page
   });
@@ -519,8 +549,18 @@
     S.caffeine = DEF.caffeine;
     S.screens = DEF.screens;
     S.items = BANDS.map(function(b){ return b.items.slice(); });
+    S.tlab = TLAB.slice();
+    save(); render(); paintLabels();
+  });
+
+  document.getElementById("blank").addEventListener("click", function(){
+    S.items = BANDS.map(function(){ return []; });
     save(); render();
   });
+
+  function paintLabels(){
+    [].forEach.call(document.querySelectorAll(".tracker b.tlab"), function(b, i){ b.textContent = S.tlab[i]; });
+  }
 
   // fit the fixed 920px sheet to narrow screens; zoom reflows, so the page
   // height shrinks with it and pointer coordinates stay correct
