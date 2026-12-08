@@ -66,6 +66,8 @@
   .btime{display:block;font-family:Oswald,sans-serif;font-size:12px;font-weight:300;
          letter-spacing:0;white-space:nowrap}
   .items{display:flex;flex-wrap:wrap;gap:.5em;align-content:center;font-size:12px}
+  .egg{position:absolute;top:2px;left:134px;right:auto;font-size:11px;font-style:italic;
+       opacity:.72;line-height:1.2;white-space:nowrap;pointer-events:none}
   .items span{font-size:1em;border:1px solid;border-radius:3px;padding:.17em .67em;outline:none;
                position:relative;z-index:8;line-height:1.35;cursor:text;
                transition:border-style .1s,opacity .1s}
@@ -130,6 +132,7 @@
     .band{flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:5px 9px}
     .bname{width:auto;font-size:15px;line-height:1.1}
     .btime{display:inline;margin-left:7px;font-size:11px}
+    .egg{position:static;white-space:normal;font-size:10px;margin-top:1px}
     .items{font-size:11px}
     .items span{overflow-wrap:break-word}
     .marker{left:0}
@@ -381,6 +384,15 @@
         box.appendChild(s);
       });
       el.appendChild(box);
+
+      // Set the morning to start at 5:45 and the band tells you why.
+      if(i === 1 && Math.abs(S.bounds[0] - 5.75) < 0.01){
+        var egg = document.createElement("i");
+        egg.className = "egg";
+        egg.textContent = "You know what 6 o'clock sharp is, right? It's 5:45.";
+        el.appendChild(egg);
+      }
+
       bands.appendChild(el);
     });
 
