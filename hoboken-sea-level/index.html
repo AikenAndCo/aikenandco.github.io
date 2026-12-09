@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoboken at every temperature | jeffaiken.ai</title>
+<meta name="description" content="Drag one lever. Watch the Hudson move through Hoboken. An equilibrium sea level model calibrated against the Sandy inundation extent.">
+<meta name="theme-color" content="#F2EADB">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hoboken at every temperature">
+<meta property="og:description" content="Two degrees Fahrenheit puts 82% of Hoboken under water permanently. No storm required. Drag the lever.">
+<meta property="og:site_name" content="jeffaiken.ai">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chart:#F2EADB; --chart-2:#EAE0CC;
+  --land:#E0CFA9; --rock:#A9997A;
+  --water:#8FB9C9; --water-dk:#31627A;
+  --ink:#1C2A32; --ink-2:#5A6B74;
+  --mag:#B0006B; --rule:#B9A98A;
+  --card:#FBF6EC;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--chart);color:var(--ink);
+  font-family:'Archivo',system-ui,sans-serif;font-size:15px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    linear-gradient(rgba(185,169,138,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(185,169,138,.10) 1px,transparent 1px);
+  background-size:28px 28px;
+  overflow-x:hidden;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 44px}
+
+header{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:16px;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:40px;line-height:1.02;margin:0 0 6px;letter-spacing:-.01em}
+.sub{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.10em;text-transform:uppercase;color:var(--ink-2)}
+.stamp{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.7;text-align:right;color:var(--ink-2);
+  border-left:1px solid var(--rule);padding-left:16px}
+.stamp b{color:var(--mag);font-weight:600}
+
+.readout{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--rule);
+  background:var(--card);margin-bottom:16px}
+.cell{padding:11px 15px;border-right:1px solid var(--rule);min-width:0}
+.cell:last-child{border-right:none}
+.cell .k{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-2);line-height:1.3}
+.cell .v{font-family:'IBM Plex Mono',monospace;font-size:25px;font-weight:500;letter-spacing:-.025em;
+  font-variant-numeric:tabular-nums;line-height:1.15;margin-top:3px;white-space:nowrap}
+.cell .n{font-size:12px;color:var(--ink-2);margin-top:1px;line-height:1.3}
+.hot{color:var(--mag)} .cold{color:var(--water-dk)}
+
+.plate{border:1px solid var(--ink);background:var(--card);position:relative;overflow:hidden}
+.plate svg{display:block;width:100%;height:auto}
+.plate-cap{border-top:1px solid var(--rule);padding:8px 14px;display:flex;justify-content:space-between;gap:10px;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);flex-wrap:wrap}
+#cap-state{color:var(--ink);font-weight:500;text-align:right}
+
+.lever{margin-top:16px;border:1px solid var(--ink);background:var(--card)}
+.lever-hd{display:flex;justify-content:space-between;align-items:baseline;padding:11px 16px 2px;gap:10px;flex-wrap:wrap}
+.lab{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.big{font-family:'Instrument Serif',Georgia,serif;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.slot{padding:2px 16px 10px;display:flex;align-items:center;gap:12px}
+.nudge{flex:0 0 auto;width:44px;height:44px;background:none;border:1px solid var(--rule);color:var(--ink);
+  font-family:'IBM Plex Mono',monospace;font-size:19px;line-height:1;cursor:pointer;border-radius:0;
+  display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.nudge:active{background:var(--mag);color:#fff;border-color:var(--mag)}
+.track{flex:1 1 auto;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;
+  cursor:ew-resize;margin:0;display:block;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:10px;
+  background:linear-gradient(90deg,#9EC4D2 0%,#D8CDB4 50%,#E8A9C6 100%);border:1px solid var(--ink)}
+input[type=range]::-moz-range-track{height:10px;
+  background:linear-gradient(90deg,#9EC4D2 0%,#D8CDB4 50%,#E8A9C6 100%);border:1px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:34px;background:var(--mag);
+  border:1px solid var(--ink);margin-top:-13px;border-radius:1px}
+input[type=range]::-moz-range-thumb{width:13px;height:34px;background:var(--mag);border:1px solid var(--ink);border-radius:1px}
+input[type=range]:focus-visible{outline:2px solid var(--mag);outline-offset:4px}
+.ticks{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--ink-2);margin-top:-6px;font-variant-numeric:tabular-nums}
+.presets{display:flex;border-top:1px solid var(--rule);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.presets::-webkit-scrollbar{display:none}
+.presets button{flex:1 0 auto;background:none;border:none;border-right:1px solid var(--rule);white-space:nowrap;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink);padding:13px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.presets button:last-child{border-right:none}
+.presets button:hover,.presets button:focus-visible,.presets button[aria-pressed=true]{background:var(--mag);color:#fff;outline:none}
+
+.lower{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}
+.panel{border:1px solid var(--ink);background:var(--card)}
+.panel h2{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  margin:0;padding:10px 14px;border-bottom:1px solid var(--rule);color:var(--ink-2);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 14px;border-bottom:1px solid rgba(185,169,138,.45)}
+th{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);font-weight:500}
+td.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.st{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.st.under{color:var(--mag);font-weight:600}
+.st.dry{color:var(--ink-2)}
+.note{padding:13px 14px;font-size:13px;line-height:1.62;color:var(--ink-2)}
+.note p{margin:0 0 10px} .note p:last-child{margin:0}
+.note b{color:var(--ink);font-weight:600}
+.note code{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:var(--chart-2);padding:1px 4px}
+footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink-2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------------- mobile ---------------- */
+@media (max-width:760px){
+  body{font-size:16px}
+  .wrap{padding:16px 12px 0}
+  header{padding-bottom:10px;margin-bottom:12px;gap:8px}
+  h1{font-size:30px}
+  .sub{font-size:10px;letter-spacing:.08em}
+  .stamp{display:none}
+
+  .readout{grid-template-columns:1fr 1fr;margin-bottom:12px}
+  .cell{padding:9px 12px;border-bottom:1px solid var(--rule)}
+  .cell:nth-child(odd){border-right:1px solid var(--rule)}
+  .cell:nth-child(even){border-right:none}
+  .cell:last-child{grid-column:1 / -1;border-bottom:none;border-right:none}
+  .cell .k{font-size:9.5px;letter-spacing:.09em}
+  .cell .v{font-size:23px}
+  .cell .n{font-size:11.5px}
+
+  .plate-cap{font-size:9.5px;padding:8px 11px;flex-direction:column;gap:3px}
+  #cap-state{text-align:left}
+
+  /* lever docks to the thumb, chart stays visible above it */
+  .lever{position:sticky;bottom:0;z-index:20;margin-top:12px;
+    border-left:none;border-right:none;border-bottom:none;border-top:2px solid var(--ink);
+    box-shadow:0 -10px 22px rgba(28,42,50,.13);
+    padding-bottom:env(safe-area-inset-bottom)}
+  .lever-hd{padding:9px 13px 0}
+  .big{font-size:30px}
+  .slot{padding:0 13px 8px;gap:9px}
+  .ticks{display:none}
+  .presets button{padding:14px 15px;font-size:11px}
+
+  .lower{grid-template-columns:1fr;gap:12px;margin-top:12px}
+  th,td{padding:8px 12px}
+  table{font-size:14px}
+  .note{font-size:13.5px}
+  footer{margin-top:16px;padding-bottom:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Hoboken at every temperature</h1>
+    <div class="sub">Palisades to Hudson cross section &middot; Equilibrium sea level model</div>
+  </div>
+  <div class="stamp">
+    Datum: NAVD88 / mean sea level 2025<br>
+    Vertical exaggeration <b>~40&times;</b> below 90 ft<br>
+    Soundings and elevations in feet
+  </div>
+</header>
+
+<div class="readout">
+  <div class="cell">
+    <div class="k">Global mean temp</div>
+    <div class="v" id="r-temp">59.1&deg;F</div>
+    <div class="n" id="r-temp-n">+2.54&deg;F vs pre-industrial</div>
+  </div>
+  <div class="cell">
+    <div class="k">Water at Hoboken</div>
+    <div class="v" id="r-hob">0.0 ft</div>
+    <div class="n" id="r-hob-n">local factor 1.15&times; applied</div>
+  </div>
+  <div class="cell">
+    <div class="k">Hoboken submerged</div>
+    <div class="v" id="r-pct">0%</div>
+    <div class="n" id="r-pct-n">at mean water level</div>
+  </div>
+  <div class="cell">
+    <div class="k">Waterfront high-rise</div>
+    <div class="v" id="r-apt">Lobby dry</div>
+    <div class="n" id="r-apt-n">0 of 8 floors flooded</div>
+  </div>
+  <div class="cell">
+    <div class="k">Global sea level vs today&rsquo;s commitment</div>
+    <div class="v" id="r-glob">0.00 m</div>
+    <div class="n" id="r-glob-n">0.0 ft &middot; equilibrium</div>
+  </div>
+</div>
+
+<div class="plate">
+<svg id="sec" viewBox="0 0 1240 560" preserveAspectRatio="xMidYMid meet" role="img"
+     aria-label="Cross section of Hoboken showing water level against land elevation">
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#B0006B" stroke-width="1.1" opacity=".55"/>
+    </pattern>
+    <pattern id="rockhatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#8A7A5C" stroke-width="1" opacity=".45"/>
+    </pattern>
+    <clipPath id="landclip"><path id="landclip-p" d=""/></clipPath>
+  </defs>
+  <g id="grid"></g>
+  <path id="rockpoly" d="" fill="url(#rockhatch)"/>
+  <path id="landpoly" d="" fill="var(--land)" stroke="var(--ink)" stroke-width="1.4"/>
+  <rect id="waterrect" x="0" y="0" width="0" height="0" fill="var(--water)" opacity=".62"/>
+  <g clip-path="url(#landclip)"><rect id="hazard" x="0" y="0" width="0" height="0" fill="url(#hatch)"/></g>
+  <line id="waterline" x1="0" y1="0" x2="0" y2="0" stroke="var(--water-dk)" stroke-width="2"/>
+  <g id="refs"></g>
+  <g id="tower"></g>
+  <g id="marks"></g>
+  <g id="axis"></g>
+</svg>
+<div class="plate-cap">
+  <span>West &rarr; East &middot; Palisades &middot; Hoboken &middot; Hudson</span>
+  <span id="cap-state">Present day</span>
+</div>
+</div>
+
+<div class="lever">
+  <div class="lever-hd">
+    <div>
+      <div class="lab">Temperature lever</div>
+      <div class="big" id="lev-val">+0.0&deg;F</div>
+    </div>
+    <div class="lab" id="lev-ctx">+1.41&deg;C vs pre-industrial</div>
+  </div>
+  <div class="slot">
+    <button class="nudge" id="dn" type="button" aria-label="Decrease by 0.1 degrees">&minus;</button>
+    <div class="track">
+      <input id="lever" type="range" min="-10" max="10" step="0.1" value="0"
+             aria-label="Change in global mean temperature, degrees Fahrenheit">
+      <div class="ticks"><span>&minus;10</span><span>&minus;5</span><span>0</span><span>+5</span><span>+10</span></div>
+    </div>
+    <button class="nudge" id="up" type="button" aria-label="Increase by 0.1 degrees">+</button>
+  </div>
+  <div class="presets">
+    <button data-v="-2.54">Pre-industrial</button>
+    <button data-v="0">Today &middot; 2025</button>
+    <button data-v="0.16">1.5&deg;C</button>
+    <button data-v="1.06">2.0&deg;C</button>
+    <button data-v="2.86">3.0&deg;C</button>
+    <button data-v="4.66">4.0&deg;C</button>
+    <button data-v="10">Hard right</button>
+  </div>
+</div>
+
+<div class="lower">
+  <div class="panel">
+    <h2>Landmark status</h2>
+    <table>
+      <thead><tr><th>Location</th><th class="num">Elev ft</th><th class="num">Water over</th><th>Status</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Model and sources</h2>
+    <div class="note">
+      <p><b>Sea level response.</b> Warming branch uses Levermann et al. 2013 (PNAS): <code>2.3 m per &deg;C</code> of equilibrium global sea level rise over roughly 2,000 years. Cooling branch is anchored to the Last Glacial Maximum (about &minus;6&deg;C, about &minus;120 m), giving <code>20 m per &deg;C</code>. The response is deliberately asymmetric: building ice sheets moves far more water than melting the ones that are left.</p>
+      <p><b>Baseline.</b> 2025 global mean was <code>+1.41&deg;C</code> above 1850&ndash;1900 (WMO / HadCRUT5), absolute <code>59.1&deg;F</code>. That already commits about <b>3.2 m</b> of rise before the lever moves.</p>
+      <p><b>Local factor.</b> Global rise is multiplied by <code>1.15</code> for the New York Bight: land subsidence from glacial forebulge collapse, Gulf Stream weakening, and the Antarctic gravity fingerprint. Applied to the rise branch only.</p>
+      <p><b>Reading the zero.</b> The lever at 0 is today&rsquo;s temperature, and every sea level figure is measured against the level today&rsquo;s temperature already commits us to. Pull left of zero and the water sits below that committed line, not below the water outside right now.</p>
+      <p><b>Time.</b> This is an equilibrium tool, not a date tool. It answers how high the water ends up, not what year it gets there. Century-scale rise is a small fraction of these numbers.</p>
+      <p><b>The high-rise.</b> A typical Weehawken waterfront tower, not a specific building: ground slab at <code>9 ft</code> NAVD88, <code>10 ft</code> floor to floor. It sits off the section line and is drawn as a chart inset at the same vertical scale, so the waterline reads straight across into the floor stack.</p>
+      <p><b>Elevations</b> are approximate NAVD88 from FEMA advisory flood mapping and City of Hoboken flood documentation. Hoboken&rsquo;s southwest corner sits under 3 ft. Sandy peaked near 9 ft and flooded roughly 80% of the city, which is what the submerged-area curve is calibrated against. That curve is fitted to the Sandy inundation extent, not derived from LiDAR.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>jeffaiken.ai &middot; Jeff Aiken</span>
+  <span>Equilibrium sea level model v1.1</span>
+</footer>
+</div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var M2FT=3.280839895, PI_ABS_C=13.66, TODAY_ANOM_C=1.41, WARM=2.3, COOL=20.0, LOCAL=1.15;
+function slrEq(a){ return a>=0 ? WARM*a : Math.max(COOL*a,-125); }
+var BASE=slrEq(TODAY_ANOM_C);
+function model(dF){
+  var dC=dF/1.8, anom=TODAY_ANOM_C+dC, g=slrEq(anom)-BASE, loc=g>0?g*LOCAL:g;
+  return {dF:dF,anomC:anom,absF:(PI_ABS_C+anom)*9/5+32,gM:g,locM:loc,locFt:loc*M2FT};
+}
+var HYP=[[0,0],[2,6],[3,12],[4,20],[5,30],[6,42],[7,55],[8,67],[9,78],[10,84],[12,89],[15,92],[20,95],[30,97],[45,99],[60,100]];
+function pctBelow(e){
+  if(e<=0) return 0; if(e>=60) return 100;
+  for(var i=0;i<HYP.length-1;i++){var a=HYP[i],b=HYP[i+1];
+    if(e>=a[0]&&e<=b[0]) return a[1]+(b[1]-a[1])*(e-a[0])/(b[0]-a[0]);}
+  return 100;
+}
+
+var TOP=40, Y90=87, Y0=420, YBOT=490, H=560;
+function yOf(ft){
+  if(ft>=90) return Math.max(TOP, Y90-(ft-90)*0.427);
+  if(ft>=0)  return Y0-ft*3.7;
+  return Math.min(YBOT, Y0+Math.min(-ft,50)*1.4);
+}
+
+var HC_GROUND=9, HC_FTF=10, HC_FLOORS=8;
+function hcSlab(n){ return HC_GROUND+(n-1)*HC_FTF; }
+
+var PROF=[
+  [0,178],[130,177],[175,168],[215,132],[250,86],[282,44],[305,22],[330,11],[352,6],
+  [380,3.5],[430,3.2],[470,4.4],[520,5.2],[565,6.6],[615,7.2],[665,8.5],[705,9],
+  [742,12],[772,26],[800,46],[828,55],[856,54],[884,40],[906,20],[928,11],[952,8.4],
+  [975,8],[988,2],[996,-14],[1015,-32],[1060,-42],[1140,-44],[1200,-40],[1240,-38]
+];
+var BED_FT=-44;
+
+var LAND=[
+  {n:"SW Hoboken (Jackson St)", s:"SW Hoboken",   e:3,   x:400, mob:true},
+  {n:"Hoboken Terminal",        s:"Terminal",     e:5,   x:null,mob:false},
+  {n:"Church Square Park",      s:"Church Sq",    e:6,   x:565, mob:false},
+  {n:"Washington Street",       s:"Washington St",e:8.5, x:665, mob:true},
+  {n:"Waterfront high-rise lobby",s:"Lobby",      e:9,   x:null,mob:false},
+  {n:"Sinatra Dr / Pier A",     s:"Pier A",       e:9,   x:952, mob:false},
+  {n:"Elysian Park",            s:"Elysian Park", e:14,  x:null,mob:false},
+  {n:"Castle Point (Stevens)",  s:"Castle Point", e:55,  x:828, mob:true},
+  {n:"Palisades rim",           s:"Palisades",    e:178, x:80,  mob:false}
+];
+
+var $=function(id){return document.getElementById(id);};
+var svg=$("sec"), mq=window.matchMedia("(max-width: 760px)");
+var L={};
+
+function setLayout(){
+  var m=mq.matches;
+  L.mobile=m;
+  L.W = m?640:1240;
+  L.k = L.W/1240;
+  L.fs= m?1.85:1;
+  L.tx0 = m?496:1020;   // tower left, output units
+  L.tx1 = m?604:1100;
+  svg.setAttribute("viewBox","0 0 "+L.W+" "+H);
+}
+function X(x){ return +(x*L.k).toFixed(2); }
+function F(px){ return +(px*L.fs).toFixed(1); }
+
+function profPath(){
+  var d="M "+X(PROF[0][0])+" "+yOf(PROF[0][1]);
+  for(var i=1;i<PROF.length;i++) d+=" L "+X(PROF[i][0])+" "+yOf(PROF[i][1]);
+  return d+" L "+L.W+" "+H+" L 0 "+H+" Z";
+}
+function rockPath(){
+  var pts=[[0,178],[130,177],[175,168],[215,132],[250,86],[282,44],[305,22],[330,11],[352,6]];
+  var d="M "+X(pts[0][0])+" "+yOf(pts[0][1]);
+  for(var i=1;i<pts.length;i++) d+=" L "+X(pts[i][0])+" "+yOf(pts[i][1]);
+  return d+" L "+X(352)+" "+H+" L 0 "+H+" Z";
+}
+
+function build(){
+  var g="", ax="";
+  var ticks = L.mobile ? [0,10,30,55,90,178] : [0,5,10,20,30,40,55,69,90,178];
+  ticks.forEach(function(ft){
+    var y=yOf(ft);
+    g+='<line x1="0" y1="'+y+'" x2="'+L.W+'" y2="'+y+'" stroke="#B9A98A" stroke-width="'+(ft===0?1.3:0.7)+
+       '" opacity="'+(ft===0?.9:.45)+'" stroke-dasharray="'+(ft===0?"":"3 5")+'"/>';
+    ax+='<text x="'+(L.mobile?5:8)+'" y="'+(y-4)+'" font-family="IBM Plex Mono,monospace" font-size="'+F(10)+
+        '" fill="#5A6B74">'+ft+' ft</text>';
+  });
+  [-20,-40].forEach(function(ft){
+    var y=yOf(ft);
+    g+='<line x1="'+X(988)+'" y1="'+y+'" x2="'+L.W+'" y2="'+y+'" stroke="#31627A" stroke-width="0.7" opacity=".35" stroke-dasharray="3 5"/>';
+    ax+='<text x="'+(L.W-6)+'" y="'+(y-4)+'" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="'+F(10)+
+        '" fill="#31627A" opacity=".8">'+ft+' ft</text>';
+  });
+  $("grid").innerHTML=g; $("axis").innerHTML=ax;
+
+  var p=profPath();
+  $("landpoly").setAttribute("d",p);
+  $("landclip-p").setAttribute("d",p);
+  $("rockpoly").setAttribute("d",rockPath());
+  $("waterrect").setAttribute("width",L.W);
+  $("hazard").setAttribute("width",L.W);
+  $("waterline").setAttribute("x2",L.W);
+
+  var r="";
+  [[2.5, L.mobile?"MHHW":"MHHW today"],[9.3, L.mobile?"SANDY 2012":"Sandy peak 2012"]].forEach(function(o){
+    var y=yOf(o[0]);
+    r+='<line x1="'+X(352)+'" y1="'+y+'" x2="'+L.W+'" y2="'+y+'" stroke="#B0006B" stroke-width="1" stroke-dasharray="6 4" opacity=".55"/>';
+    r+='<text x="'+(L.W-6)+'" y="'+(y-4)+'" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="'+F(9.5)+
+       '" letter-spacing=".06em" fill="#B0006B" opacity=".85">'+o[1].toUpperCase()+'</text>';
+  });
+  $("refs").innerHTML=r;
+}
+
+function render(dF){
+  var m=model(dF), wFt=m.locFt, wY=yOf(Math.max(wFt,-50)), drop=wFt<0;
+
+  var dPre=m.anomC*1.8;
+  $("r-temp").textContent=m.absF.toFixed(1)+"\u00B0F";
+  $("r-temp").className="v "+(m.anomC>TODAY_ANOM_C?"hot":m.anomC<TODAY_ANOM_C?"cold":"");
+  $("r-temp-n").textContent=(dPre>=0?"+":"\u2212")+Math.abs(dPre).toFixed(2)+"\u00B0F vs pre-industrial";
+
+  $("r-glob").textContent=(m.gM>=0?"+":"\u2212")+Math.abs(m.gM).toFixed(2)+" m";
+  $("r-glob-n").textContent=(m.gM>=0?"+":"\u2212")+Math.abs(m.gM*M2FT).toFixed(1)+" ft \u00B7 equilibrium";
+
+  $("r-hob").textContent=(wFt>=0?"+":"\u2212")+Math.abs(wFt).toFixed(1)+" ft";
+  $("r-hob").className="v "+(wFt>0.05?"hot":wFt<-0.05?"cold":"");
+  $("r-hob-n").textContent=drop?"shoreline retreats east":"local factor 1.15\u00D7 applied";
+
+  var pct=pctBelow(wFt);
+  $("r-pct").textContent=(pct>=99.5?100:pct<0.5?0:pct.toFixed(0))+"%";
+  $("r-pct").className="v "+(pct>0?"hot":"");
+  $("r-pct-n").textContent=drop?"Hudson channel dry":"at mean water level";
+
+  $("lev-val").textContent=(dF>=0?"+":"\u2212")+Math.abs(dF).toFixed(1)+"\u00B0F";
+  $("lev-ctx").textContent=(L.mobile?"":"Global mean now "+m.absF.toFixed(1)+"\u00B0F \u00B7 ")+
+    (m.anomC>=0?"+":"\u2212")+Math.abs(m.anomC).toFixed(2)+"\u00B0C vs pre-industrial";
+
+  var h=Math.max(0,H-wY);
+  $("waterrect").setAttribute("y",wY); $("waterrect").setAttribute("height",h);
+  $("hazard").setAttribute("y",wY);    $("hazard").setAttribute("height",h);
+  $("waterline").setAttribute("y1",wY);$("waterline").setAttribute("y2",wY);
+  var gone = wFt<=BED_FT;
+  $("waterrect").setAttribute("opacity",gone?0:0.62);
+  $("waterline").setAttribute("opacity",gone?0:1);
+
+  /* off-section high-rise inset */
+  var tw="", tx0=L.tx0, tx1=L.tx1, tW=tx1-tx0;
+  var gy=yOf(HC_GROUND), topFt=hcSlab(HC_FLOORS)+HC_FTF, ty0=yOf(topFt);
+  tw+='<line x1="'+(tx0-14)+'" y1="'+gy+'" x2="'+Math.min(L.W,tx1+18)+'" y2="'+gy+'" stroke="#1C2A32" stroke-width="1.4" stroke-dasharray="5 3"/>';
+  tw+='<rect x="'+tx0+'" y="'+ty0+'" width="'+tW+'" height="'+(gy-ty0)+'" fill="#FBF6EC" stroke="#1C2A32" stroke-width="1.4"/>';
+  var flooded=0, reach=0;
+  for(var f=1;f<=HC_FLOORS;f++){
+    var sy=yOf(hcSlab(f)), cy=yOf(hcSlab(f)+HC_FTF), wet=wFt>hcSlab(f);
+    if(wet){flooded++;reach=f;}
+    if(wet) tw+='<rect x="'+tx0+'" y="'+cy+'" width="'+tW+'" height="'+(sy-cy)+'" fill="#B0006B" opacity=".16"/>';
+    tw+='<line x1="'+tx0+'" y1="'+sy+'" x2="'+tx1+'" y2="'+sy+'" stroke="#B9A98A" stroke-width="0.8"/>';
+    tw+='<text x="'+(tx0+5)+'" y="'+(sy-4)+'" font-family="IBM Plex Mono,monospace" font-size="'+F(9)+
+        '" font-weight="'+(wet?"600":"400")+'" fill="'+(wet?"#B0006B":"#5A6B74")+'">'+f+'</text>';
+  }
+  var cx=(tx0+tx1)/2;
+  tw+='<text x="'+cx+'" y="'+(ty0-(L.mobile?24:16))+'" text-anchor="middle" font-family="Archivo,sans-serif" font-size="'+F(11)+
+      '" font-weight="500" fill="#1C2A32">Waterfront high-rise</text>';
+  tw+='<text x="'+cx+'" y="'+(ty0-(L.mobile?10:6))+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="'+F(8.5)+
+      '" letter-spacing=".08em" fill="#B0006B" opacity=".85">'+(L.mobile?"OFF SECTION":"TYPICAL \u00B7 WEEHAWKEN WATERFRONT")+'</text>';
+  $("tower").innerHTML=tw;
+
+  $("r-apt").textContent=reach>0?("Floor "+reach):"Lobby dry";
+  $("r-apt").className="v "+(reach>0?"hot":"");
+  $("r-apt-n").textContent=flooded+" of "+HC_FLOORS+" floors flooded";
+
+  /* on-chart landmarks */
+  var mk="";
+  LAND.forEach(function(o){
+    if(o.x===null) return;
+    if(L.mobile && !o.mob) return;
+    var y=yOf(o.e), x=X(o.x), under=wFt>o.e, col=under?"#B0006B":"#1C2A32";
+    mk+='<circle cx="'+x+'" cy="'+y+'" r="'+F(2.6)+'" fill="'+col+'"/>';
+    var ty=y-F(9);
+    mk+='<text x="'+x+'" y="'+ty+'" text-anchor="middle" font-family="Archivo,sans-serif" font-size="'+F(11)+
+        '" font-weight="500" fill="'+col+'">'+(L.mobile?o.s:o.n.replace(/ \(.*\)/,""))+'</text>';
+    mk+='<text x="'+x+'" y="'+(ty+F(11))+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="'+F(9.5)+
+        '" fill="'+(under?"#B0006B":"#5A6B74")+'">'+o.e+'</text>';
+  });
+  $("marks").innerHTML=mk;
+
+  var rows="";
+  LAND.forEach(function(o){
+    var over=wFt-o.e, under=over>0;
+    rows+='<tr><td>'+o.n+'</td><td class="num">'+o.e+'</td><td class="num">'+
+      (under?over.toFixed(1)+" ft":"\u2014")+'</td><td class="st '+(under?"under":"dry")+'">'+
+      (under?"Submerged":"Dry")+'</td></tr>';
+  });
+  $("tbody").innerHTML=rows;
+
+  var cap;
+  if(gone){ cap="Glacial. Shoreline about "+Math.min(110,Math.abs(m.locM)*0.85).toFixed(0)+" mi east on the exposed shelf."; }
+  else if(wFt<-0.5){ cap="Colder than today. Tidal range recedes from the bulkhead."; }
+  else if(wFt<0.5){ cap="Present day."; }
+  else if(pct<15){ cap="Southwest Hoboken goes first. The old marsh remembers."; }
+  else if(pct<55){ cap="Water past Willow. Half the street grid on the wrong side of the line."; }
+  else if(pct<90){ cap="Washington Street under. Castle Point and the Palisades still above."; }
+  else { cap="Hoboken is a shoal. Castle Point is an island."; }
+  $("cap-state").textContent=cap;
+  $("live").textContent=m.absF.toFixed(1)+" degrees. Water "+wFt.toFixed(1)+" feet. "+Math.round(pct)+" percent of Hoboken submerged.";
+}
+
+var lever=$("lever");
+function draw(){ render(parseFloat(lever.value)); }
+function nudge(d){
+  var v=Math.round((parseFloat(lever.value)+d)*10)/10;
+  lever.value=Math.max(-10,Math.min(10,v)); draw();
+}
+lever.addEventListener("input",draw);
+$("dn").addEventListener("click",function(){nudge(-0.1);});
+$("up").addEventListener("click",function(){nudge(0.1);});
+Array.prototype.forEach.call(document.querySelectorAll(".presets button"),function(b){
+  b.addEventListener("click",function(){ lever.value=b.getAttribute("data-v"); draw(); });
+});
+var rt;
+window.addEventListener("resize",function(){
+  clearTimeout(rt);
+  rt=setTimeout(function(){ var w=L.W; setLayout(); if(L.W!==w){ build(); } draw(); },140);
+});
+setLayout(); build(); draw();
+})();
+</script>
+</body>
+</html>
