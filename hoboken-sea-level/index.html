@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#F2EADB">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hoboken at every temperature">
-<meta property="og:description" content="Two more degrees Fahrenheit than today puts 82% of Hoboken under water, in the long run. No storm required. Drag the lever.">
+<meta property="og:description" content="Two more degrees Fahrenheit than today puts 82% of Hoboken under water, in the long run. Drag the lever.">
 <meta property="og:image" content="https://jeffaiken.ai/hoboken-sea-level/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -202,7 +202,7 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
     <div class="n" id="r-pct-n">of the city</div>
   </div>
   <div class="cell">
-    <div class="k">The high-rise</div>
+    <div class="k">The apartment building</div>
     <div class="v" id="r-apt">Lobby dry</div>
     <div class="n" id="r-apt-n">0 of 8 floors flooded</div>
   </div>
@@ -288,10 +288,10 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
     <summary>Nerd stuff: how this works</summary>
     <div class="note">
       <p><b>Sea level.</b> Warming adds 2.3 m per &deg;C (Levermann 2013). Cooling removes 20 m per &deg;C, anchored to the last ice age.</p>
-      <p><b>Zero.</b> The lever at 0 is today&rsquo;s temperature. Every number is long-run sea level, not this year&rsquo;s.</p>
+      <p><b>Zero.</b> The lever at 0 is today&rsquo;s temperature. Every number is long-run sea level.</p>
       <p><b>Hoboken.</b> Local rise is 1.15&times; the global figure.</p>
-      <p><b>Time.</b> This shows where the water ends up, not when. Most of it takes centuries.</p>
-      <p><b>High-rise.</b> A typical waterfront tower: 9 ft slab, 10 ft floors.</p>
+      <p><b>Time.</b> This shows where the water ends up. Most of it takes centuries.</p>
+      <p><b>Apartment building.</b> A typical apartment building along the water.</p>
       <p><b>Flooded share.</b> Fitted to Sandy, which flooded about 80% of the city.</p>
     </div>
   </details>
@@ -345,7 +345,7 @@ var LAND=[
   {n:"Hoboken Terminal",        s:"Terminal",     e:5,   x:null,mob:false},
   {n:"Church Square Park",      s:"Church Sq",    e:6,   x:565, mob:false},
   {n:"Washington Street",       s:"Washington St",e:8.5, x:665, mob:true},
-  {n:"Waterfront high-rise lobby",s:"Lobby",      e:9,   x:null,mob:false},
+  {n:"Apartment building lobby",s:"Lobby",      e:9,   x:null,mob:false},
   {n:"Sinatra Dr / Pier A",     s:"Pier A",       e:9,   x:952, mob:false},
   {n:"Elysian Park",            s:"Elysian Park", e:14,  x:null,mob:false},
   {n:"Castle Point (Stevens)",  s:"Castle Point", e:55,  x:828, mob:true},
@@ -465,9 +465,9 @@ function render(dF){
   }
   var cx=(tx0+tx1)/2;
   tw+='<text x="'+cx+'" y="'+(ty0-(L.mobile?24:16))+'" text-anchor="middle" font-family="Archivo,sans-serif" font-size="'+F(11)+
-      '" font-weight="500" fill="#1C2A32">Waterfront high-rise</text>';
+      '" font-weight="500" fill="#1C2A32">Apartment building</text>';
   tw+='<text x="'+cx+'" y="'+(ty0-(L.mobile?10:6))+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="'+F(8.5)+
-      '" letter-spacing=".08em" fill="#B0006B" opacity=".85">'+(L.mobile?"OFF SECTION":"TYPICAL \u00B7 WEEHAWKEN WATERFRONT")+'</text>';
+      '" letter-spacing=".08em" fill="#B0006B" opacity=".85">'+(L.mobile?"OFF SECTION":"TYPICAL \u00B7 ALONG THE WATER")+'</text>';
   $("tower").innerHTML=tw;
 
   $("r-apt").textContent=reach>0?("Floor "+reach):"Lobby dry";
