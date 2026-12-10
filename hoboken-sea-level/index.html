@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hoboken at every temperature | jeffaiken.ai</title>
-<meta name="description" content="Drag one lever. Watch the Hudson move through Hoboken. An equilibrium sea level model calibrated against the Sandy inundation extent.">
+<meta name="description" content="Drag one lever. Watch the Hudson move through Hoboken. See what rising seas do to the city.">
 <meta name="theme-color" content="#F2EADB">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hoboken at every temperature">
@@ -50,7 +50,7 @@ h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:40px;l
   border-left:1px solid var(--rule);padding-left:16px}
 .stamp b{color:var(--mag);font-weight:600}
 
-.readout{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--rule);
+.readout{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);
   background:var(--card);margin-bottom:16px}
 .cell{padding:11px 15px;border-right:1px solid var(--rule);min-width:0}
 .cell:last-child{border-right:none}
@@ -96,7 +96,7 @@ input[type=range]:focus-visible{outline:2px solid var(--mag);outline-offset:4px}
 .presets button:last-child{border-right:none}
 .presets button:hover,.presets button:focus-visible,.presets button[aria-pressed=true]{background:var(--mag);color:#fff;outline:none}
 
-.lower{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}
+.lower{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
 .panel{border:1px solid var(--ink);background:var(--card)}
 .panel h2{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
   margin:0;padding:10px 14px;border-bottom:1px solid var(--rule);color:var(--ink-2);font-weight:600}
@@ -147,7 +147,8 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
   .cell{padding:9px 12px;border-bottom:1px solid var(--rule)}
   .cell:nth-child(odd){border-right:1px solid var(--rule)}
   .cell:nth-child(even){border-right:none}
-  .cell:last-child{grid-column:1 / -1;border-bottom:none;border-right:none}
+  .cell:nth-child(n+3){border-bottom:none}
+  .cell:nth-child(even){border-right:none}
   .cell .k{font-size:9.5px;letter-spacing:.09em}
   .cell .v{font-size:23px}
   .cell .n{font-size:11.5px}
@@ -189,7 +190,7 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
   <div class="cell">
     <div class="k">Planet temperature</div>
     <div class="v" id="r-temp">59.1&deg;F</div>
-    <div class="n" id="r-temp-n">+2.54&deg;F vs pre-industrial</div>
+    <div class="n" id="r-temp-n">+2.54&deg;F above 1850</div>
   </div>
   <div class="cell">
     <div class="k">How high the water gets</div>
@@ -205,11 +206,6 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
     <div class="k">The apartment building</div>
     <div class="v" id="r-apt">Lobby dry</div>
     <div class="n" id="r-apt-n">0 of 8 floors flooded</div>
-  </div>
-  <div class="cell">
-    <div class="k">Whole planet, sea level</div>
-    <div class="v" id="r-glob">0.00 m</div>
-    <div class="n" id="r-glob-n">0.0 ft</div>
   </div>
 </div>
 
@@ -250,7 +246,7 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
       <div class="big" id="lev-val">+0.0&deg;F</div>
     </div>
     <button class="play" id="play" type="button">&#9654; Play</button>
-    <div class="lab" id="lev-ctx">+1.41&deg;C vs pre-industrial</div>
+    <div class="lab" id="lev-ctx">Planet is +2.54&deg;F above 1850</div>
   </div>
   <div class="slot">
     <button class="nudge" id="dn" type="button" aria-label="Decrease by 0.1 degrees">&minus;</button>
@@ -284,22 +280,10 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
       <tbody id="tbody"></tbody>
     </table>
   </div>
-  <details class="panel nerd">
-    <summary>Nerd stuff: how this works</summary>
-    <div class="note">
-      <p><b>Sea level.</b> Warming adds 2.3 m per &deg;C (Levermann 2013). Cooling removes 20 m per &deg;C, anchored to the last ice age.</p>
-      <p><b>Zero.</b> The lever at 0 is today&rsquo;s temperature. Every number is long-run sea level.</p>
-      <p><b>Hoboken.</b> Local rise is 1.15&times; the global figure.</p>
-      <p><b>Time.</b> This shows where the water ends up. Most of it takes centuries.</p>
-      <p><b>Apartment building.</b> A typical apartment building along the water.</p>
-      <p><b>Flooded share.</b> Fitted to Sandy, which flooded about 80% of the city.</p>
-    </div>
-  </details>
-</div>
+  </div>
 
 <footer>
   <span>jeffaiken.ai &middot; Jeff Aiken</span>
-  <span>Equilibrium sea level model v1.1</span>
 </footer>
 </div>
 <div class="sr" id="live" aria-live="polite"></div>
@@ -408,7 +392,7 @@ function build(){
   $("waterline").setAttribute("x2",L.W);
 
   var r="";
-  [[2.5, L.mobile?"MHHW":"MHHW today"],[9.3, L.mobile?"SANDY 2012":"Sandy peak 2012"]].forEach(function(o){
+  [[2.5, (L.mobile?"High tide":"High tide today")]].concat(L.mobile?[]:[[9.3, "Sandy 2012"]]).forEach(function(o){
     var y=yOf(o[0]);
     r+='<line x1="'+X(352)+'" y1="'+y+'" x2="'+L.W+'" y2="'+y+'" stroke="#B0006B" stroke-width="1" stroke-dasharray="6 4" opacity=".55"/>';
     r+='<text x="'+(L.W-6)+'" y="'+(y-4)+'" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="'+F(9.5)+
@@ -423,10 +407,8 @@ function render(dF){
   var dPre=m.anomC*1.8;
   $("r-temp").textContent=m.absF.toFixed(1)+"\u00B0F";
   $("r-temp").className="v "+(m.anomC>TODAY_ANOM_C?"hot":m.anomC<TODAY_ANOM_C?"cold":"");
-  $("r-temp-n").textContent=(dPre>=0?"+":"\u2212")+Math.abs(dPre).toFixed(2)+"\u00B0F vs pre-industrial";
+  $("r-temp-n").textContent=(dPre>=0?"+":"\u2212")+Math.abs(dPre).toFixed(2)+"\u00B0F above 1850";
 
-  $("r-glob").textContent=(m.gM>=0?"+":"\u2212")+Math.abs(m.gM).toFixed(2)+" m";
-  $("r-glob-n").textContent=(m.gM>=0?"+":"\u2212")+Math.abs(m.gM*M2FT).toFixed(1)+" ft";
 
   $("r-hob").textContent=(wFt>=0?"+":"\u2212")+Math.abs(wFt).toFixed(1)+" ft";
   $("r-hob").className="v "+(wFt>0.05?"hot":wFt<-0.05?"cold":"");
@@ -438,8 +420,7 @@ function render(dF){
   $("r-pct-n").textContent=drop?"Hudson channel dry":"of the city";
 
   $("lev-val").textContent=(dF>=0?"+":"\u2212")+Math.abs(dF).toFixed(1)+"\u00B0F";
-  $("lev-ctx").textContent=(L.mobile?"":"Global mean now "+m.absF.toFixed(1)+"\u00B0F \u00B7 ")+
-    (m.anomC>=0?"+":"\u2212")+Math.abs(m.anomC).toFixed(2)+"\u00B0C vs pre-industrial";
+  $("lev-ctx").textContent="";
 
   var h=Math.max(0,H-wY);
   $("waterrect").setAttribute("y",wY); $("waterrect").setAttribute("height",h);
@@ -466,8 +447,6 @@ function render(dF){
   var cx=(tx0+tx1)/2;
   tw+='<text x="'+cx+'" y="'+(ty0-(L.mobile?24:16))+'" text-anchor="middle" font-family="Archivo,sans-serif" font-size="'+F(11)+
       '" font-weight="500" fill="#1C2A32">Apartment building</text>';
-  tw+='<text x="'+cx+'" y="'+(ty0-(L.mobile?10:6))+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="'+F(8.5)+
-      '" letter-spacing=".08em" fill="#B0006B" opacity=".85">'+(L.mobile?"OFF SECTION":"TYPICAL \u00B7 ALONG THE WATER")+'</text>';
   $("tower").innerHTML=tw;
 
   $("r-apt").textContent=reach>0?("Floor "+reach):"Lobby dry";
