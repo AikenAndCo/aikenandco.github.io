@@ -8,7 +8,12 @@
 <meta name="theme-color" content="#F2EADB">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hoboken at every temperature">
-<meta property="og:description" content="Two degrees Fahrenheit puts 82% of Hoboken under water permanently. No storm required. Drag the lever.">
+<meta property="og:description" content="Two more degrees Fahrenheit than today puts 82% of Hoboken under water, in the long run. No storm required. Drag the lever.">
+<meta property="og:image" content="https://jeffaiken.ai/hoboken-sea-level/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jeffaiken.ai/hoboken-sea-level/">
+<meta name="twitter:image" content="https://jeffaiken.ai/hoboken-sea-level/og.png">
 <meta property="og:site_name" content="jeffaiken.ai">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -111,6 +116,24 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
   color:var(--ink-2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+
+
+.lever-hd{justify-content:flex-start !important;gap:18px !important;align-items:center !important}
+#lev-ctx{margin-left:auto}
+.lower{align-items:start}
+.headline{font-family:'Instrument Serif',Georgia,serif;font-size:34px;line-height:1.1;margin:0 0 12px;min-height:38px}
+.play{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--mag);color:#fff;
+  border:1px solid var(--ink);padding:9px 14px;cursor:pointer;border-radius:0;min-height:40px}
+.play:hover,.play:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.floorrow{display:flex;align-items:center;gap:10px;padding:2px 16px 10px;flex-wrap:wrap;font-size:14px}
+.floorrow label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.floorrow select{font:inherit;font-size:15px;padding:6px 8px;background:var(--card);border:1px solid var(--ink);border-radius:0;color:var(--ink)}
+#floor-out{font-weight:600}
+#floor-out.wet{color:var(--mag)}
+.nerd summary{cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:12px 14px;color:var(--ink-2);font-weight:600}
+.nerd[open] summary{border-bottom:1px solid var(--rule)}
+@media (max-width:760px){.headline{font-size:26px;min-height:58px}.floorrow{padding:0 13px 8px}}
+
 /* ---------------- mobile ---------------- */
 @media (max-width:760px){
   body{font-size:16px}
@@ -158,42 +181,39 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
 <header>
   <div>
     <h1>Hoboken at every temperature</h1>
-    <div class="sub">Palisades to Hudson cross section &middot; Equilibrium sea level model</div>
-  </div>
-  <div class="stamp">
-    Datum: NAVD88 / mean sea level 2025<br>
-    Vertical exaggeration <b>~40&times;</b> below 90 ft<br>
-    Soundings and elevations in feet
+    <div class="sub">Drag the lever. Watch the Hudson.</div>
   </div>
 </header>
 
 <div class="readout">
   <div class="cell">
-    <div class="k">Global mean temp</div>
+    <div class="k">Planet temperature</div>
     <div class="v" id="r-temp">59.1&deg;F</div>
     <div class="n" id="r-temp-n">+2.54&deg;F vs pre-industrial</div>
   </div>
   <div class="cell">
-    <div class="k">Water at Hoboken</div>
+    <div class="k">How high the water gets</div>
     <div class="v" id="r-hob">0.0 ft</div>
-    <div class="n" id="r-hob-n">local factor 1.15&times; applied</div>
+    <div class="n" id="r-hob-n">right here in Hoboken</div>
   </div>
   <div class="cell">
-    <div class="k">Hoboken submerged</div>
+    <div class="k">Hoboken underwater</div>
     <div class="v" id="r-pct">0%</div>
-    <div class="n" id="r-pct-n">at mean water level</div>
+    <div class="n" id="r-pct-n">of the city</div>
   </div>
   <div class="cell">
-    <div class="k">Waterfront high-rise</div>
+    <div class="k">The high-rise</div>
     <div class="v" id="r-apt">Lobby dry</div>
     <div class="n" id="r-apt-n">0 of 8 floors flooded</div>
   </div>
   <div class="cell">
-    <div class="k">Global sea level vs today&rsquo;s commitment</div>
+    <div class="k">Whole planet, sea level</div>
     <div class="v" id="r-glob">0.00 m</div>
-    <div class="n" id="r-glob-n">0.0 ft &middot; equilibrium</div>
+    <div class="n" id="r-glob-n">0.0 ft</div>
   </div>
 </div>
+
+<div class="headline" id="headline">Today. Everybody's feet are dry.</div>
 
 <div class="plate">
 <svg id="sec" viewBox="0 0 1240 560" preserveAspectRatio="xMidYMid meet" role="img"
@@ -220,7 +240,6 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
 </svg>
 <div class="plate-cap">
   <span>West &rarr; East &middot; Palisades &middot; Hoboken &middot; Hudson</span>
-  <span id="cap-state">Present day</span>
 </div>
 </div>
 
@@ -230,6 +249,7 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
       <div class="lab">Temperature lever</div>
       <div class="big" id="lev-val">+0.0&deg;F</div>
     </div>
+    <button class="play" id="play" type="button">&#9654; Play</button>
     <div class="lab" id="lev-ctx">+1.41&deg;C vs pre-industrial</div>
   </div>
   <div class="slot">
@@ -241,14 +261,18 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
     </div>
     <button class="nudge" id="up" type="button" aria-label="Increase by 0.1 degrees">+</button>
   </div>
+  <div class="floorrow">
+    <label for="floor">What floor do you live on?</label>
+    <select id="floor"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+    <span id="floor-out"></span>
+  </div>
   <div class="presets">
-    <button data-v="-2.54">Pre-industrial</button>
-    <button data-v="0">Today &middot; 2025</button>
-    <button data-v="0.16">1.5&deg;C</button>
-    <button data-v="1.06">2.0&deg;C</button>
-    <button data-v="2.86">3.0&deg;C</button>
-    <button data-v="4.66">4.0&deg;C</button>
-    <button data-v="10">Hard right</button>
+    <button data-v="-2.54">Before factories</button>
+    <button data-v="0">Today</button>
+    <button data-v="0.16">Paris promise</button>
+    <button data-v="2">Pier A goes swimming</button>
+    <button data-v="2.86">Castle Point is an island</button>
+    <button data-v="10">Turn it all the way up</button>
   </div>
 </div>
 
@@ -260,8 +284,8 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
       <tbody id="tbody"></tbody>
     </table>
   </div>
-  <div class="panel">
-    <h2>Model and sources</h2>
+  <details class="panel nerd">
+    <summary>Nerd stuff: how this works</summary>
     <div class="note">
       <p><b>Sea level response.</b> Warming branch uses Levermann et al. 2013 (PNAS): <code>2.3 m per &deg;C</code> of equilibrium global sea level rise over roughly 2,000 years. Cooling branch is anchored to the Last Glacial Maximum (about &minus;6&deg;C, about &minus;120 m), giving <code>20 m per &deg;C</code>. The response is deliberately asymmetric: building ice sheets moves far more water than melting the ones that are left.</p>
       <p><b>Baseline.</b> 2025 global mean was <code>+1.41&deg;C</code> above 1850&ndash;1900 (WMO / HadCRUT5), absolute <code>59.1&deg;F</code>. That already commits about <b>3.2 m</b> of rise before the lever moves.</p>
@@ -271,7 +295,7 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
       <p><b>The high-rise.</b> A typical Weehawken waterfront tower, not a specific building: ground slab at <code>9 ft</code> NAVD88, <code>10 ft</code> floor to floor. It sits off the section line and is drawn as a chart inset at the same vertical scale, so the waterline reads straight across into the floor stack.</p>
       <p><b>Elevations</b> are approximate NAVD88 from FEMA advisory flood mapping and City of Hoboken flood documentation. Hoboken&rsquo;s southwest corner sits under 3 ft. Sandy peaked near 9 ft and flooded roughly 80% of the city, which is what the submerged-area curve is calibrated against. That curve is fitted to the Sandy inundation extent, not derived from LiDAR.</p>
     </div>
-  </div>
+  </details>
 </div>
 
 <footer>
@@ -360,7 +384,7 @@ function rockPath(){
 
 function build(){
   var g="", ax="";
-  var ticks = L.mobile ? [0,10,30,55,90,178] : [0,5,10,20,30,40,55,69,90,178];
+  var ticks = L.mobile ? [0,10,30,55,90,178] : [0,10,20,30,40,55,69,90,178];
   ticks.forEach(function(ft){
     var y=yOf(ft);
     g+='<line x1="0" y1="'+y+'" x2="'+L.W+'" y2="'+y+'" stroke="#B9A98A" stroke-width="'+(ft===0?1.3:0.7)+
@@ -403,16 +427,16 @@ function render(dF){
   $("r-temp-n").textContent=(dPre>=0?"+":"\u2212")+Math.abs(dPre).toFixed(2)+"\u00B0F vs pre-industrial";
 
   $("r-glob").textContent=(m.gM>=0?"+":"\u2212")+Math.abs(m.gM).toFixed(2)+" m";
-  $("r-glob-n").textContent=(m.gM>=0?"+":"\u2212")+Math.abs(m.gM*M2FT).toFixed(1)+" ft \u00B7 equilibrium";
+  $("r-glob-n").textContent=(m.gM>=0?"+":"\u2212")+Math.abs(m.gM*M2FT).toFixed(1)+" ft";
 
   $("r-hob").textContent=(wFt>=0?"+":"\u2212")+Math.abs(wFt).toFixed(1)+" ft";
   $("r-hob").className="v "+(wFt>0.05?"hot":wFt<-0.05?"cold":"");
-  $("r-hob-n").textContent=drop?"shoreline retreats east":"local factor 1.15\u00D7 applied";
+  $("r-hob-n").textContent=drop?"shoreline retreats east":"right here in Hoboken";
 
   var pct=pctBelow(wFt);
   $("r-pct").textContent=(pct>=99.5?100:pct<0.5?0:pct.toFixed(0))+"%";
   $("r-pct").className="v "+(pct>0?"hot":"");
-  $("r-pct-n").textContent=drop?"Hudson channel dry":"at mean water level";
+  $("r-pct-n").textContent=drop?"Hudson channel dry":"of the city";
 
   $("lev-val").textContent=(dF>=0?"+":"\u2212")+Math.abs(dF).toFixed(1)+"\u00B0F";
   $("lev-ctx").textContent=(L.mobile?"":"Global mean now "+m.absF.toFixed(1)+"\u00B0F \u00B7 ")+
@@ -457,14 +481,26 @@ function render(dF){
     if(o.x===null) return;
     if(L.mobile && !o.mob) return;
     var y=yOf(o.e), x=X(o.x), under=wFt>o.e, col=under?"#B0006B":"#1C2A32";
+    var low=o.e<15, lift=low?F(30):F(10);
     mk+='<circle cx="'+x+'" cy="'+y+'" r="'+F(2.6)+'" fill="'+col+'"/>';
-    var ty=y-F(9);
-    mk+='<text x="'+x+'" y="'+ty+'" text-anchor="middle" font-family="Archivo,sans-serif" font-size="'+F(11)+
-        '" font-weight="500" fill="'+col+'">'+(L.mobile?o.s:o.n.replace(/ \(.*\)/,""))+'</text>';
-    mk+='<text x="'+x+'" y="'+(ty+F(11))+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="'+F(9.5)+
-        '" fill="'+(under?"#B0006B":"#5A6B74")+'">'+o.e+'</text>';
+    if(low) mk+='<line x1="'+x+'" y1="'+(y-F(4))+'" x2="'+x+'" y2="'+(y-lift+F(4))+'" stroke="'+col+'" stroke-width="0.8" opacity=".6"/>';
+    var nm=(L.mobile?o.s:o.n.replace(/ \(.*\)/,""));
+    var edge=o.x<150, tx=edge?x+F(14):x, anc=edge?"start":"middle";
+    var tail=L.mobile?"":' <tspan font-family="IBM Plex Mono,monospace" font-size="'+F(9.5)+'" font-weight="400" fill="'+(under?"#B0006B":"#5A6B74")+'">'+o.e+' ft</tspan>';
+    mk+='<text x="'+tx+'" y="'+(y-lift)+'" text-anchor="'+anc+'" font-family="Archivo,sans-serif" font-size="'+F(11)+
+        '" font-weight="500" fill="'+col+'">'+nm+tail+'</text>';
   });
   $("marks").innerHTML=mk;
+
+  /* floor picker */
+  var fl=parseInt($("floor").value,10), slab=hcSlab(fl), fo=$("floor-out");
+  if(wFt>slab){ fo.textContent="Floor "+fl+" is wet right now."; fo.className="wet"; }
+  else {
+    var hit=null;
+    for(var t=Math.max(0,dF);t<=10.001;t+=0.05){ if(model(t).locFt>slab){hit=t;break;} }
+    if(hit===null){ fo.textContent="Floor "+fl+" stays dry, even with the lever all the way up."; fo.className=""; }
+    else { fo.textContent="Floor "+fl+" gets wet at +"+hit.toFixed(1)+"\u00B0F."; fo.className=""; }
+  }
 
   var rows="";
   LAND.forEach(function(o){
@@ -477,13 +513,13 @@ function render(dF){
 
   var cap;
   if(gone){ cap="Glacial. Shoreline about "+Math.min(110,Math.abs(m.locM)*0.85).toFixed(0)+" mi east on the exposed shelf."; }
-  else if(wFt<-0.5){ cap="Colder than today. Tidal range recedes from the bulkhead."; }
-  else if(wFt<0.5){ cap="Present day."; }
+  else if(wFt<-0.5){ cap="Colder than today. The Hudson backs away from the bulkhead."; }
+  else if(wFt<0.5){ cap="Today. Everybody's feet are dry."; }
   else if(pct<15){ cap="Southwest Hoboken goes first. The old marsh remembers."; }
   else if(pct<55){ cap="Water past Willow. Half the street grid on the wrong side of the line."; }
   else if(pct<90){ cap="Washington Street under. Castle Point and the Palisades still above."; }
   else { cap="Hoboken is a shoal. Castle Point is an island."; }
-  $("cap-state").textContent=cap;
+  $("headline").textContent=cap;
   $("live").textContent=m.absF.toFixed(1)+" degrees. Water "+wFt.toFixed(1)+" feet. "+Math.round(pct)+" percent of Hoboken submerged.";
 }
 
@@ -493,11 +529,28 @@ function nudge(d){
   var v=Math.round((parseFloat(lever.value)+d)*10)/10;
   lever.value=Math.max(-10,Math.min(10,v)); draw();
 }
-lever.addEventListener("input",draw);
+lever.addEventListener("input",function(){ stopPlay(); draw(); });
+$("floor").addEventListener("change",draw);
+var playing=false, raf=0, t0=0, from=0;
+function stopPlay(){ playing=false; cancelAnimationFrame(raf); $("play").innerHTML="&#9654; Play"; }
+function step(ts){
+  if(!playing) return;
+  if(!t0) t0=ts;
+  var p=Math.min(1,(ts-t0)/9000), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  lever.value=(from+(10-from)*e).toFixed(1); draw();
+  if(p>=1){ stopPlay(); return; }
+  raf=requestAnimationFrame(step);
+}
+$("play").addEventListener("click",function(){
+  if(playing){ stopPlay(); return; }
+  from=parseFloat(lever.value)>=9.9?0:parseFloat(lever.value);
+  if(from===parseFloat(lever.value)&&from===0){} 
+  t0=0; playing=true; $("play").innerHTML="&#9632; Stop"; raf=requestAnimationFrame(step);
+});
 $("dn").addEventListener("click",function(){nudge(-0.1);});
 $("up").addEventListener("click",function(){nudge(0.1);});
 Array.prototype.forEach.call(document.querySelectorAll(".presets button"),function(b){
-  b.addEventListener("click",function(){ lever.value=b.getAttribute("data-v"); draw(); });
+  b.addEventListener("click",function(){ stopPlay(); lever.value=b.getAttribute("data-v"); draw(); });
 });
 var rt;
 window.addEventListener("resize",function(){
