@@ -213,7 +213,7 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
   </div>
 </div>
 
-<div class="headline" id="headline">Today. Everybody's feet are dry.</div>
+<div class="headline" id="headline">Today.</div>
 
 <div class="plate">
 <svg id="sec" viewBox="0 0 1240 560" preserveAspectRatio="xMidYMid meet" role="img"
@@ -287,13 +287,12 @@ footer{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
   <details class="panel nerd">
     <summary>Nerd stuff: how this works</summary>
     <div class="note">
-      <p><b>Sea level response.</b> Warming branch uses Levermann et al. 2013 (PNAS): <code>2.3 m per &deg;C</code> of equilibrium global sea level rise over roughly 2,000 years. Cooling branch is anchored to the Last Glacial Maximum (about &minus;6&deg;C, about &minus;120 m), giving <code>20 m per &deg;C</code>. The response is deliberately asymmetric: building ice sheets moves far more water than melting the ones that are left.</p>
-      <p><b>Baseline.</b> 2025 global mean was <code>+1.41&deg;C</code> above 1850&ndash;1900 (WMO / HadCRUT5), absolute <code>59.1&deg;F</code>. That already commits about <b>3.2 m</b> of rise before the lever moves.</p>
-      <p><b>Local factor.</b> Global rise is multiplied by <code>1.15</code> for the New York Bight: land subsidence from glacial forebulge collapse, Gulf Stream weakening, and the Antarctic gravity fingerprint. Applied to the rise branch only.</p>
-      <p><b>Reading the zero.</b> The lever at 0 is today&rsquo;s temperature, and every sea level figure is measured against the level today&rsquo;s temperature already commits us to. Pull left of zero and the water sits below that committed line, not below the water outside right now.</p>
-      <p><b>Time.</b> This is an equilibrium tool, not a date tool. It answers how high the water ends up, not what year it gets there. Century-scale rise is a small fraction of these numbers.</p>
-      <p><b>The high-rise.</b> A typical Weehawken waterfront tower, not a specific building: ground slab at <code>9 ft</code> NAVD88, <code>10 ft</code> floor to floor. It sits off the section line and is drawn as a chart inset at the same vertical scale, so the waterline reads straight across into the floor stack.</p>
-      <p><b>Elevations</b> are approximate NAVD88 from FEMA advisory flood mapping and City of Hoboken flood documentation. Hoboken&rsquo;s southwest corner sits under 3 ft. Sandy peaked near 9 ft and flooded roughly 80% of the city, which is what the submerged-area curve is calibrated against. That curve is fitted to the Sandy inundation extent, not derived from LiDAR.</p>
+      <p><b>Sea level.</b> Warming adds 2.3 m per &deg;C (Levermann 2013). Cooling removes 20 m per &deg;C, anchored to the last ice age.</p>
+      <p><b>Zero.</b> The lever at 0 is today&rsquo;s temperature. Every number is long-run sea level, not this year&rsquo;s.</p>
+      <p><b>Hoboken.</b> Local rise is 1.15&times; the global figure.</p>
+      <p><b>Time.</b> This shows where the water ends up, not when. Most of it takes centuries.</p>
+      <p><b>High-rise.</b> A typical waterfront tower: 9 ft slab, 10 ft floors.</p>
+      <p><b>Flooded share.</b> Fitted to Sandy, which flooded about 80% of the city.</p>
     </div>
   </details>
 </div>
@@ -512,13 +511,13 @@ function render(dF){
   $("tbody").innerHTML=rows;
 
   var cap;
-  if(gone){ cap="Glacial. Shoreline about "+Math.min(110,Math.abs(m.locM)*0.85).toFixed(0)+" mi east on the exposed shelf."; }
-  else if(wFt<-0.5){ cap="Colder than today. The Hudson backs away from the bulkhead."; }
-  else if(wFt<0.5){ cap="Today. Everybody's feet are dry."; }
-  else if(pct<15){ cap="Southwest Hoboken goes first. The old marsh remembers."; }
-  else if(pct<55){ cap="Water past Willow. Half the street grid on the wrong side of the line."; }
-  else if(pct<90){ cap="Washington Street under. Castle Point and the Palisades still above."; }
-  else { cap="Hoboken is a shoal. Castle Point is an island."; }
+  if(gone){ cap="Ice age. The shoreline is about "+Math.min(110,Math.abs(m.locM)*0.85).toFixed(0)+" mi east."; }
+  else if(wFt<-0.5){ cap="Colder than today. The water backs off."; }
+  else if(wFt<0.5){ cap="Today."; }
+  else if(pct<15){ cap="Southwest Hoboken floods first."; }
+  else if(pct<55){ cap="Half of Hoboken is underwater."; }
+  else if(pct<90){ cap="Washington Street is underwater."; }
+  else { cap="Castle Point is an island."; }
   $("headline").textContent=cap;
   $("live").textContent=m.absF.toFixed(1)+" degrees. Water "+wFt.toFixed(1)+" feet. "+Math.round(pct)+" percent of Hoboken submerged.";
 }
