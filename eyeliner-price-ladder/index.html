@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>Eyeliner Price Ladder: Walmart.com vs. Amazon.com</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#1A2744; --accent:#C8102E; --muted:#5B6270; --bg:#F4F6F9; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; font-size:14px; }
+.wrap { width:1440px; margin:0 auto; }
+
+.title-bar { background:var(--navy); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.title-bar h1 { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:500; color:#fff; line-height:1.1; }
+.title-bar p { font-size:12px; color:rgba(255,255,255,.72); margin-top:4px; }
+.title-bar #summary { font-size:14px; color:#fff; }
+
+#stateBadge { display:flex; align-items:center; gap:8px; background:#fff; border-radius:16px; padding:6px 12px; font-size:12px; white-space:nowrap; }
+#stateBadge i { width:8px; height:8px; border-radius:50%; }
+#stateBadge button { font:600 11px 'DM Sans',sans-serif; background:#2563EB; color:#fff; border:0; border-radius:10px; padding:3px 10px; cursor:pointer; }
+
+.controls { display:flex; align-items:center; gap:14px; }
+.switch { display:flex; background:rgba(255,255,255,.14); border-radius:8px; padding:3px; }
+.switch button { font:600 14px 'DM Sans',sans-serif; color:#fff; background:transparent; border:0; border-radius:6px; padding:8px 20px; cursor:pointer; }
+.switch button[aria-pressed=true] { background:#fff; color:var(--navy); }
+.switch button:focus-visible { outline:2px solid #8FB4FF; outline-offset:2px; }
+
+.legend { display:flex; gap:24px; align-items:center; padding:12px 24px 10px; font-size:12px; color:var(--muted); }
+.legend span { display:flex; align-items:center; gap:7px; }
+.legend [hidden] { display:none; }
+.seller-flag { margin-left:10px; background:#FFD45C; color:#3A2800; border-radius:3px; padding:1px 7px; font-size:12px; }
+.sale-flag, .sale-key { background:#fff; color:#0B6B43; border:1px solid #0B6B43; border-radius:3px; font-size:10px; font-weight:700; padding:0 5px; }
+.sale-flag { position:absolute; top:4px; right:4px; font-size:8.5px; line-height:1.3; padding:0 3px; }
+.bx-price s { font:500 11px 'DM Sans',sans-serif; color:var(--muted); margin-left:5px; }
+
+.chart { display:flex; padding:0 16px; }
+#axis { width:62px; position:relative; flex-shrink:0; }
+#zone { position:relative; flex-shrink:0; background:#fff; border-radius:4px 0 0 4px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+#rail { width:46px; position:relative; flex-shrink:0; }
+.band { position:absolute; left:0; right:0; }
+.rail-band { position:absolute; left:0; right:0; border:0; border-left:1px solid #fff; border-bottom:1px solid #fff; cursor:pointer; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.rail-band:hover { filter:brightness(.94); }
+.rail-band span { writing-mode:vertical-rl; transform:rotate(180deg); font:700 11px 'DM Sans',sans-serif; letter-spacing:.04em; white-space:nowrap; color:#3F4552; }
+/* Frozen while scrolling: title bar with the store switch, then the form headings (until the chart ends) */
+.title-bar { position:sticky; top:0; z-index:400; }
+#colHeads { position:sticky; top:var(--bar-h,80px); z-index:300; height:34px; margin:0 16px; background:var(--bg); box-shadow:0 5px 6px -5px rgba(26,39,68,.35); }
+.col-head { position:absolute; top:0; height:34px; line-height:34px; background:#fff; text-align:center; font-size:13px; font-weight:700; color:#3F4552; }
+
+.brand-box { position:absolute; height:84px; border-radius:5px; overflow:hidden; cursor:pointer; user-select:none; z-index:5; background:#fff; box-shadow:0 3px 10px rgba(0,0,0,.2);
+  transition:transform .13s ease, top .35s ease, left .35s ease, width .35s ease; }
+.brand-box:hover, .brand-box:focus-visible { transform:scale(1.07); z-index:200; }
+.brand-box:focus-visible { outline:2px solid #2563EB; outline-offset:2px; }
+.bx-top { height:57px; padding:5px 4px 0; color:#fff; }
+.bx-brand { font-size:9px; font-weight:600; color:rgba(255,255,255,.85); white-space:nowrap; line-height:1.2; letter-spacing:-.02em; }
+.bx-name { font-size:10.5px; letter-spacing:-.02em; font-weight:700; line-height:1.12; margin-top:2px; }
+.bx-price { height:27px; display:flex; align-items:center; justify-content:center; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; color:var(--navy); }
+.pack { outline:2px dashed #B57900; outline-offset:1px; }
+.pack .bx-price { flex-direction:column; font-size:17px; line-height:.85; }
+.pack .bx-price small { font:600 9.5px/1.1 'DM Sans',sans-serif; color:var(--muted); }
+.pack-flag, .pack-key { background:#FFD45C; color:#3A2800; font-size:10px; font-weight:700; border-radius:3px; padding:1px 5px; }
+.pack-flag { position:absolute; top:42px; right:4px; font-size:9px; line-height:1.25; padding:1px 4px; }
+.bx-price input { width:88%; font:600 17px 'Cormorant Garamond',serif; text-align:center; color:var(--navy); background:#EEF1F6; border:0; border-bottom:1.5px solid var(--navy); outline:0; }
+
+.index { margin:18px 16px 0; background:#fff; border-radius:4px; box-shadow:0 2px 12px rgba(0,0,0,.08); padding:14px 18px 12px; }
+.index h2 { font-size:14px; font-weight:700; color:var(--navy); }
+.index p { font-size:12px; color:var(--muted); margin:2px 0 8px; }
+.index table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; font-variant-numeric:tabular-nums; }
+.index th, .index td { padding:6px 4px; text-align:center; border-top:1px solid #E6E9EF; }
+.index thead th { border-top:0; font-size:11.5px; font-weight:600; color:#3F4552; }
+.index th:first-child { text-align:left; width:140px; font-weight:600; }
+.index .hb { color:var(--navy); font-weight:700; background:#EAF0FA; }
+.index th small { display:block; font-size:11px; font-weight:500; color:var(--muted); }
+.index h2 { display:flex; align-items:center; gap:8px; }
+.index select, #customPrice { font:600 14px 'DM Sans',sans-serif; color:var(--navy); background:#fff; border:1px solid #AEB7C6; border-radius:5px; padding:5px 8px; }
+.index select { cursor:pointer; }
+#customPrice { width:78px; margin-left:3px; }
+#customPrice[aria-invalid=true] { border-color:var(--accent); background:#FCF2F4; }
+.index select:focus-visible, #customPrice:focus-visible { outline:2px solid #2563EB; outline-offset:1px; }
+.index .na { color:#A8AEBA; }
+
+.footer { padding:14px 24px 22px; font-size:11.5px; line-height:1.5; color:var(--muted); }
+
+.tier-popover { position:fixed; z-index:2000; background:#fff; border-radius:6px; box-shadow:0 12px 36px rgba(0,0,0,.22); padding:14px 16px 12px; width:240px; }
+.tier-popover h3 { font-size:13px; margin-bottom:10px; color:var(--navy); }
+.tier-popover label { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:12px; color:var(--muted); }
+.tier-popover label b { flex:0 0 48px; font-weight:500; }
+.tier-popover input { flex:1; min-width:0; font:13px 'DM Sans',sans-serif; color:var(--navy); border:1px solid #CFD5E0; border-radius:3px; padding:5px 8px; }
+.tier-popover div { display:flex; justify-content:space-between; margin-top:12px; }
+.tier-popover button { font:600 12px 'DM Sans',sans-serif; padding:6px 12px; border-radius:3px; border:0; cursor:pointer; background:transparent; color:var(--accent); }
+.tier-popover button.save { background:var(--navy); color:#fff; }
+
+/* Phones and small tablets: the chart keeps its size and scrolls sideways; everything else fits the screen */
+.swipe-key { display:none !important; }
+@media screen and (max-width:900px) {
+  .title-bar, .legend, .index, .footer { position:sticky; left:0; width:100vw; }
+  .title-bar { flex-direction:column; align-items:flex-start; gap:10px; padding:12px 16px; }
+  .title-bar { top:calc(62px - var(--bar-h,80px)); }   /* only the store switch stays pinned */
+  #colHeads { top:62px; }
+  .title-bar h1 { font-size:24px; }
+  .title-bar #source { line-height:1.7; }
+  .controls { flex-wrap:wrap; gap:8px; }
+  .legend { flex-direction:column; align-items:flex-start; gap:6px; padding:10px 16px; }
+  .legend .swipe-key { display:flex !important; font-weight:600; color:var(--navy); }
+  #axis { position:sticky; left:0; z-index:250; background:var(--bg); }
+  .col-head { text-align:left; }
+  .col-head span { position:sticky; left:74px; padding:0 12px; }
+  .index { margin-left:0; border-radius:0; padding:14px 16px; }
+  .index h2 { flex-wrap:wrap; }
+  .index select, #customPrice, .tier-popover input { font-size:16px; }
+  .index-scroll { overflow-x:auto; }
+  .index table { width:760px; }
+  .footer { padding:14px 16px 22px; }
+}
+
+@page { size:1440px 1700px; margin:0; }
+@media print {
+  .title-bar, #colHeads { position:relative; top:0; }
+  #colHeads { box-shadow:none; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .brand-box, #zone, .index { box-shadow:none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title-bar">
+    <div>
+      <h1 id="heading"></h1>
+      <p id="summary"></p>
+      <p id="source"></p>
+    </div>
+    <div class="controls">
+      <div id="stateBadge" role="status"></div>
+      <div class="switch" role="group" aria-label="Retailer">
+        <button data-r="walmart">Walmart</button><button data-r="amazon">Amazon</button>
+      </div>
+    </div>
+  </div>
+  <div class="legend">
+    <span id="saleKey"><b class="sale-key">SALE</b>Amazon.com crossed-out price shown next to the sale price</span>
+    <span><b class="pack-key">2-PACK</b>Shown at its pack price, not comparable to singles</span>
+    <span>Click any price to test a change. Click a price range on the right to edit it.</span>
+    <span class="swipe-key">Swipe sideways to see every form.</span>
+  </div>
+  <div>
+    <div id="colHeads"></div>
+    <div class="chart"><div id="axis"></div><div id="zone"></div><div id="rail"></div></div>
+  </div>
+  <div class="index">
+    <h2><label for="baseSel">Price index vs.</label> <select id="baseSel"></select>
+      <span id="customWrap" hidden>$<input id="customPrice" inputmode="decimal" aria-label="Price to compare against" value="7.97"></span></h2>
+    <p id="indexNote" role="status"></p>
+    <div class="index-scroll"><table id="indexTable"></table></div>
+  </div>
+  <div class="footer" id="footer"></div>
+</div>
+
+<script>
+// ── SOURCE ── both retailers' prices were collected on this date
+const OBSERVED_DATE = '12/13/2026';
+const count = (items, pack) => items.filter(i => pack ? i.pack > 1 : i.pack === 1).length;
+const SCOPE = a => `Shows only items found at both Walmart.com and Amazon.com: ${count(a)} products plus ${count(a, 1)} flagged 2-packs. `;
+const COMMON = ' Shades of the same product are combined. Prices are per item, not per ounce. Prices can change and vary by location. Product names are trademarks of their respective owners.';
+const RETAILERS = {
+  walmart: {
+    site: 'Walmart.com',
+    note: a => `Public-facing prices observed on Walmart.com on ${OBSERVED_DATE}. ` + SCOPE(a) + 'Items were listed as sold by Walmart.com, and search results were collected for Sacramento, CA, with two exceptions: the Maybelline 2-pack price was checked separately, and the CoverGirl Perfect Blend price comes from a Google Shopping listing for Walmart. The Walmart.com results did not include crossed-out prices, so any sale prices there are not marked.' + COMMON,
+  },
+  amazon: {
+    site: 'Amazon.com',
+    flag: 'Sellers unconfirmed',
+    note: a => `Public-facing prices observed on Amazon.com on ${OBSERVED_DATE}. Sellers are unconfirmed: the results showed these items as shipped by Amazon but did not name the seller, so some prices may be from third-party sellers. ` + SCOPE(a) + 'SALE means Amazon.com showed a higher crossed-out price and its price was below the Walmart.com price; for three of the five SALE items, the two stores\' prices were for different shades. Other items also had crossed-out prices but cost the same as at Walmart.com, so they are shown as regular prices. Where shades differ in price, the best-selling shade in the results is shown, except L\'Oréal Infallible Never Fail, which uses the shade listed at Walmart.com.' + COMMON,
+  },
+};
+
+// ── DATA ── only items found at both retailers; fields: form, brand, name, price, units in pack, crossed-out price for sale items
+const BRANDS = {
+  'Wet n Wild':  ['#3E4658','#20252F'],
+  'e.l.f.':      ['#2F7C86','#1A515A'],
+  'Rimmel':      ['#7A4A2B','#4E2D18'],
+  'CoverGirl':   ['#1A4F8E','#0C2D56'],
+  'Revlon':      ['#C8102E','#8A0C21'],
+  'NYX':         ['#1C1C2C','#33334A'],
+  'Maybelline':  ['#5A1880','#34094F'],
+  "L'Oréal":     ['#7D5E10','#533C07'],
+};
+const DATA = {
+  walmart: [
+    ["pencil", "Wet n Wild", "Color Icon Kohl", 1.00, 1],
+    ["pencil", "e.l.f.", "Smoky Kohl", 4.00, 1],
+    ["pencil", "CoverGirl", "Perfect Blend", 4.98, 1],
+    ["pencil", "Rimmel", "Exaggerate Eye Definer", 5.44, 1],
+    ["pencil", "CoverGirl", "Perfect Point Plus", 5.97, 1],
+    ["pencil", "e.l.f.", "No Budge Retractable", 6.00, 1],
+    ["pencil", "L'Oréal", "Haute Couleur Kohl", 6.97, 1],
+    ["pencil", "Revlon", "ColorStay Pencil", 7.97, 1],
+    ["pencil", "NYX", "Vivid Rich Mechanical", 7.97, 1],
+    ["pencil", "Maybelline", "Unstoppable", 7.98, 1],
+    ["pencil", "Maybelline", "Define-A-Line", 7.98, 1],
+    ["pencil", "L'Oréal", "Infallible Never Fail", 9.97, 1],
+    ["pencil", "L'Oréal", "Infallible Pro Last", 9.97, 1],
+    ["pencil", "Revlon", "ColorStay Pencil", 11.38, 2],
+    ["pencil", "Maybelline", "Unstoppable", 13.98, 2],
+    ["liquid", "e.l.f.", "Eyeliner Pen", 4.00, 1],
+    ["liquid", "e.l.f.", "Expert Liquid Liner", 4.00, 1],
+    ["liquid", "Wet n Wild", "Breakup-Proof Liquid", 5.47, 1],
+    ["liquid", "Wet n Wild", "Chameleon Chrome", 5.97, 1],
+    ["liquid", "Revlon", "ColorStay Micro Liquid", 7.97, 1],
+    ["liquid", "Maybelline", "Master Precise All Day", 8.98, 1],
+    ["liquid", "Maybelline", "Hyper Easy", 8.98, 1],
+    ["liquid", "NYX", "Epic Ink", 10.12, 1],
+    ["liquid", "NYX", "Epic Wear", 10.77, 1],
+    ["gel", "Wet n Wild", "Breakup Proof Gel", 2.28, 1],
+    ["gel", "CoverGirl", "Perfect Point Plus Ink", 6.97, 1],
+    ["gel", "Revlon", "ColorStay Micro Gel", 7.97, 1],
+    ["gel", "Maybelline", "Tattoo Studio Gel Pencil", 8.98, 1],
+    ["gel", "Maybelline", "Tattoo Studio Smokey", 8.98, 1],
+    ["gel", "Maybelline", "Master Precise Skinny", 8.98, 1],
+    ["gel", "Maybelline", "Lasting Drama Gel Pot", 8.98, 1],
+    ["gel", "L'Oréal", "Infallible Grip Gel", 9.97, 1],
+  ],
+  amazon: [
+    ["pencil", "Wet n Wild", "Color Icon Kohl", 1.00, 1],
+    ["pencil", "e.l.f.", "Smoky Kohl", 4.00, 1],
+    ["pencil", "CoverGirl", "Perfect Blend", 4.98, 1],
+    ["pencil", "Rimmel", "Exaggerate Eye Definer", 5.44, 1],
+    ["pencil", "CoverGirl", "Perfect Point Plus", 5.97, 1],
+    ["pencil", "e.l.f.", "No Budge Retractable", 6.00, 1],
+    ["pencil", "NYX", "Vivid Rich Mechanical", 6.40, 1, 8.00],
+    ["pencil", "L'Oréal", "Haute Couleur Kohl", 6.97, 1],
+    ["pencil", "Revlon", "ColorStay Pencil", 7.48, 1, 7.97],
+    ["pencil", "Maybelline", "Unstoppable", 7.98, 1],
+    ["pencil", "Maybelline", "Define-A-Line", 7.98, 1],
+    ["pencil", "L'Oréal", "Infallible Pro Last", 9.09, 1, 11.99],
+    ["pencil", "L'Oréal", "Infallible Never Fail", 9.97, 1],
+    ["pencil", "Revlon", "ColorStay Pencil", 11.38, 2],
+    ["pencil", "Maybelline", "Unstoppable", 13.98, 2],
+    ["liquid", "e.l.f.", "Eyeliner Pen", 4.00, 1],
+    ["liquid", "e.l.f.", "Expert Liquid Liner", 4.00, 1],
+    ["liquid", "Wet n Wild", "Breakup-Proof Liquid", 5.47, 1],
+    ["liquid", "Wet n Wild", "Chameleon Chrome", 5.97, 1],
+    ["liquid", "Maybelline", "Master Precise All Day", 7.47, 1, 10.99],
+    ["liquid", "Revlon", "ColorStay Micro Liquid", 7.97, 1],
+    ["liquid", "Maybelline", "Hyper Easy", 8.98, 1],
+    ["liquid", "NYX", "Epic Ink", 9.79, 1],
+    ["liquid", "NYX", "Epic Wear", 10.77, 1],
+    ["gel", "Wet n Wild", "Breakup Proof Gel", 2.28, 1],
+    ["gel", "CoverGirl", "Perfect Point Plus Ink", 6.52, 1, 9.49],
+    ["gel", "Revlon", "ColorStay Micro Gel", 7.97, 1],
+    ["gel", "Maybelline", "Tattoo Studio Gel Pencil", 8.98, 1],
+    ["gel", "Maybelline", "Tattoo Studio Smokey", 8.98, 1],
+    ["gel", "Maybelline", "Master Precise Skinny", 8.98, 1],
+    ["gel", "Maybelline", "Lasting Drama Gel Pot", 8.98, 1],
+    ["gel", "L'Oréal", "Infallible Grip Gel", 9.97, 1],
+  ],
+};
+for (const r in DATA) DATA[r] = DATA[r].map(([form, brand, name, price, pack, was = 0]) => ({ form, brand, name, price, pack, was, base: price, lane: 0, el: null }));
+// Summary line: observed prices only, so testing a price never changes it
+const itemKey = i => [i.form, i.brand, i.name, i.pack].join('|');
+const observedAtAmazon = new Map(DATA.amazon.map(i => [itemKey(i), i.base]));
+const samePrice = DATA.walmart.filter(i => observedAtAmazon.get(itemKey(i)) === i.base).length;
+let retailer = 'walmart';
+let ITEMS = DATA[retailer];   // the items on screen; edits to each retailer are kept separately
+
+const DEFAULT_TIERS = [   // labels are written from the prices; hi: Infinity means no upper limit
+  { lo:0,   hi:3.5,      bg:'#F3F4F7' },
+  { lo:3.5, hi:6.5,      bg:'#E8EAEF' },
+  { lo:6.5, hi:8.5,      bg:'#DBDFE6' },
+  { lo:8.5, hi:Infinity, bg:'#CCD2DC' },
+];
+const tierName = t => t.hi === Infinity ? `${money(t.lo)} and up` : t.lo === 0 ? `Under ${money(t.hi)}` : `${money(t.lo)} to ${money(t.hi)}`;
+let TIERS = DEFAULT_TIERS.map(t => ({ ...t }));
+
+// ── LAYOUT ── dollars-to-pixels is constant, so the chart grows taller if a price goes above the axis
+const PPD = 76, TOP = 14, ZONE_W = 1296, SEP = 16, BOX_H = 84, GAP = 4, PRICE_CAP = 40;
+const COLS = [
+  { key:'pencil', label:'Pencil' },
+  { key:'liquid', label:'Liquid & Felt-Tip' },
+  { key:'gel',    label:'Gel' },
+];
+// Each form gets as many lanes as its observed prices need; lanes share the fixed width evenly
+function sizeColumns() {
+  COLS.forEach(c => { packColumn(c.key); c.lanes = Math.max(...inCol(c.key).map(i => i.lane + 1)); });
+  const slot = (ZONE_W - SEP * (COLS.length - 1)) / COLS.reduce((n, c) => n + c.lanes, 0);
+  let x = 0;
+  COLS.forEach(c => { c.x = x; c.w = c.lanes * slot; x += c.w + SEP; });
+}
+let maxP = 12;
+const stageH = () => TOP + maxP * PPD;
+const y = p => TOP + (maxP - p) * PPD;
+const $ = id => document.getElementById(id);
+const money = p => '$' + p.toFixed(2);
+const inCol = k => ITEMS.filter(i => i.form === k);
+
+function mk(tag, cls, css, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (css) el.style.cssText = css;
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+// Boxes whose prices are far enough apart share a lane; close prices sit side by side
+const clash = (a, b) => Math.abs(a.price - b.price) * PPD < BOX_H + GAP;
+function packColumn(key) {
+  const placed = [];
+  inCol(key).sort((a, b) => a.price - b.price).forEach(i => {
+    i.lane = 0;
+    while (placed.some(p => p.lane === i.lane && clash(p, i))) i.lane++;
+    placed.push(i);
+  });
+}
+function placeEdited(item) {
+  const col = COLS.find(c => c.key === item.form);
+  const others = inCol(item.form).filter(i => i !== item);
+  const free = l => !others.some(o => o.lane === l && clash(o, item));
+  if (free(item.lane)) return;
+  for (let l = 0; l < col.lanes; l++) if (free(l)) { item.lane = l; return; }
+  packColumn(item.form);
+}
+function positionBoxes() {
+  COLS.forEach(c => {
+    const items = inCol(c.key);
+    const slot = c.w / Math.max(c.lanes, ...items.map(i => i.lane + 1));
+    items.forEach(i => {
+      i.el.style.width = (slot - 5) + 'px';
+      i.el.style.left = (c.x + i.lane * slot + 2.5) + 'px';
+      i.el.style.top = (y(i.price) - BOX_H / 2) + 'px';
+    });
+  });
+}
+
+// ── DRAW ──
+function drawFrame() {
+  // One axis for both retailers, so switching never changes the scale
+  maxP = Math.max(12, Math.ceil(Math.max(...Object.values(DATA).flat().map(i => i.price)) + 0.6));
+  const h = stageH() + 'px';
+  const axis = $('axis'), zone = $('zone');
+  axis.style.height = zone.style.height = $('rail').style.height = h;
+  zone.style.width = ZONE_W + 'px';
+
+  axis.innerHTML = '';
+  axis.appendChild(mk('div', '', `position:absolute;top:${TOP}px;bottom:0;right:8px;width:1.5px;background:var(--navy);`));
+  for (let p = 0; p <= maxP; p++) {
+    axis.appendChild(mk('div', '', `position:absolute;right:8px;top:${y(p) - 1}px;width:10px;height:1.5px;background:var(--navy);`));
+    axis.appendChild(mk('div', '', `position:absolute;right:23px;top:${y(p)}px;transform:translateY(-50%);font:500 19px 'Cormorant Garamond',serif;color:var(--navy);`, '$' + p));
+  }
+
+  let frame = $('frame');
+  if (!frame) { frame = mk('div', '', 'position:absolute;inset:0;'); frame.id = 'frame'; zone.prepend(frame); }
+  frame.innerHTML = '';
+  TIERS.forEach(t => frame.appendChild(mk('div', 'band', bandCSS(t))));
+  for (let p = 0; p <= maxP; p++) frame.appendChild(mk('div', 'band', `top:${y(p)}px;height:1px;background:rgba(60,65,75,.09);`));
+  $('colHeads').replaceChildren();
+  COLS.forEach((c, n) => {
+    if (n) frame.appendChild(mk('div', '', `position:absolute;top:0;bottom:0;left:${c.x - SEP}px;width:${SEP}px;background:var(--bg);`));
+    const head = mk('div', 'col-head', `left:${62 + c.x}px;width:${c.w}px;`);
+    head.appendChild(mk('span', '', '', c.label));
+    $('colHeads').appendChild(head);
+  });
+
+  $('rail').innerHTML = '';
+  TIERS.forEach((t, idx) => {
+    const b = mk('button', 'rail-band', bandCSS(t));
+    b.title = `${tierName(t)}. Click to edit.`;
+    b.appendChild(mk('span', '', '', tierName(t)));
+    b.addEventListener('click', e => { e.stopPropagation(); editTier(idx, e); });
+    $('rail').appendChild(b);
+  });
+}
+const bandCSS = t => `top:${y(Math.min(t.hi, maxP))}px;height:${Math.max(0, Math.min(t.hi, maxP) - t.lo) * PPD}px;background:${t.bg};`;
+
+function buildBoxes() {
+  $('zone').querySelectorAll('.brand-box').forEach(b => b.remove());
+  ITEMS.forEach(i => {
+    const [c1, c2] = BRANDS[i.brand];
+    const el = i.el = mk('div', 'brand-box' + (i.pack > 1 ? ' pack' : ''));
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    const top = mk('div', 'bx-top', `background:linear-gradient(158deg,${c1},${c2});`);
+    top.append(mk('div', 'bx-brand', '', i.brand), mk('div', 'bx-name', '', i.name));
+    if (i.pack > 1) top.appendChild(mk('div', 'pack-flag', '', i.pack + '-PACK'));
+    if (i.was) top.appendChild(mk('div', 'sale-flag', '', 'SALE'));
+    el.append(top, mk('div', 'bx-price'));
+    el.addEventListener('click', () => editPrice(i));
+    el.addEventListener('keydown', e => { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); editPrice(i); } });
+    $('zone').appendChild(el);
+    showPrice(i);
+  });
+}
+function showPrice(i) {
+  const strip = i.el.lastChild;
+  const onSale = i.was && i.price === i.base;   // a tested price is no longer the observed sale price
+  const now = mk('span', '', '', money(i.price));
+  if (onSale) now.appendChild(mk('s', '', '', money(i.was)));
+  strip.replaceChildren(now);
+  const flag = i.el.querySelector('.sale-flag');
+  if (flag) flag.hidden = !onSale;
+  if (i.pack > 1) strip.appendChild(mk('small', '', '', money(i.price / i.pack) + ' each'));
+  i.el.title = `${i.brand} ${i.name}${i.pack > 1 ? ` (${i.pack}-pack, ${money(i.price / i.pack)} each)` : ''}, ${money(i.price)}${onSale ? `, sale price, crossed-out price ${money(i.was)}` : ''}. Click to change the price.`;
+  i.el.setAttribute('aria-label', i.el.title);
+}
+
+function editPrice(i) {
+  const strip = i.el.lastChild;
+  if (strip.querySelector('input')) return;
+  const inp = mk('input');
+  inp.value = i.price.toFixed(2);
+  inp.setAttribute('aria-label', 'New price');
+  strip.replaceChildren(inp);
+  inp.focus(); inp.select();
+  let done = false;
+  const finish = save => {
+    if (done) return; done = true;
+    const v = Math.round(parseFloat(inp.value.replace(/[$,\s]/g, '')) * 100) / 100;
+    if (save && v > 0 && v <= PRICE_CAP && v !== i.price) { i.price = v; placeEdited(i); }
+    showPrice(i);
+    refresh();
+  };
+  inp.addEventListener('blur', () => finish(true));
+  inp.addEventListener('click', e => e.stopPropagation());
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') finish(true);
+    if (e.key === 'Escape') finish(false);
+  });
+}
+
+// Index base: 'all' (average of every single item in the form), a brand (its average single price in each form) or 'custom' (one keyed-in price for every form)
+let indexBase = 'all';
+const avgPrice = (form, brand) => {
+  const ps = inCol(form).filter(i => (brand === 'all' || i.brand === brand) && i.pack === 1).map(i => i.price);
+  return ps.length ? ps.reduce((a, p) => a + p, 0) / ps.length : null;
+};
+function customPrice() {
+  const s = $('customPrice').value.replace(/[$,\s]/g, ''), v = Number(s);
+  return s && v > 0 && v <= PRICE_CAP ? v : null;
+}
+function drawIndex() {
+  const custom = indexBase === 'custom', keyed = customPrice();
+  const names = Object.keys(BRANDS).filter(b => ITEMS.some(i => i.brand === b));
+  const site = RETAILERS[retailer].site;
+  $('customWrap').hidden = !custom;
+  $('customPrice').setAttribute('aria-invalid', custom && keyed === null);
+  $('indexNote').textContent = custom
+    ? (keyed === null ? `Enter a price between $0.01 and ${money(PRICE_CAP)}.` : `100 = ${money(keyed)} in every form.`) + ' Brands with several products in a form use their average price. Multipacks are not included.'
+    : indexBase === 'all' ? `100 = average price of all items in the same form at ${site}. Brands with several products in a form use their average price. Multipacks are not included.`
+    : `100 = ${indexBase} price in the same form at ${site}. Brands with several products in a form use their average price. Multipacks are not included.`;
+
+  const cls = b => b === indexBase ? 'hb' : '';
+  const row = (tag, cells) => { const tr = mk('tr'); cells.forEach(([txt, c], n) => tr.appendChild(mk(n ? tag : 'th', c, '', txt))); return tr; };
+  const head = mk('thead'), body = mk('tbody');
+  head.appendChild(row('th', [['Form'], ...names.map(b => [b, cls(b)])]));
+  COLS.forEach(c => {
+    const base = custom ? keyed : avgPrice(c.key, indexBase);
+    const tr = row('td', [[c.label], ...names.map(b => {
+      const p = avgPrice(c.key, b);
+      return p === null || base === null ? ['–', 'na'] : [Math.round(p / base * 100), cls(b)];
+    })]);
+    tr.firstChild.appendChild(mk('small', '', '', base === null ? (custom ? 'No price entered' : `No ${indexBase} item`) : `100 = ${money(base)}`));
+    body.appendChild(tr);
+  });
+  $('indexTable').replaceChildren(head, body);
+}
+$('baseSel').add(new Option('Average of all items', 'all'));
+Object.keys(BRANDS).sort((a, b) => a.localeCompare(b)).forEach(b => $('baseSel').add(new Option(b, b)));
+$('baseSel').add(new Option('Enter a price…', 'custom'));
+$('baseSel').value = indexBase;
+$('baseSel').addEventListener('change', e => {
+  indexBase = e.target.value;
+  drawIndex();
+  if (indexBase === 'custom') { $('customPrice').focus(); $('customPrice').select(); }
+});
+$('customPrice').addEventListener('input', drawIndex);
+
+function drawBadge() {
+  let n = ITEMS.filter(i => i.price !== i.base).length;
+  n += JSON.stringify(TIERS) === JSON.stringify(DEFAULT_TIERS) ? 0 : 1;
+  const b = $('stateBadge');
+  const dot = mk('i', '', `background:${n ? '#2563EB' : '#10B981'};`);
+  b.replaceChildren(dot, mk('span', '', '', n ? `Scenario: ${n} change${n > 1 ? 's' : ''} from observed prices` : `Public-facing observed prices, ${OBSERVED_DATE}`));
+  if (n) { const r = mk('button', '', '', 'Reset'); r.id = 'resetBtn'; r.addEventListener('click', reset); b.appendChild(r); }
+}
+function reset() {
+  ITEMS.forEach(i => { i.price = i.base; showPrice(i); });
+  TIERS = DEFAULT_TIERS.map(t => ({ ...t }));
+  COLS.forEach(c => packColumn(c.key));
+  refresh();
+}
+function refresh() { drawFrame(); positionBoxes(); drawIndex(); drawBadge(); }
+
+// ── TIER EDITOR ──
+let pop = null;
+const closePop = () => { if (pop) pop.remove(); pop = null; };
+function editTier(idx, evt) {
+  closePop();
+  const t = TIERS[idx];
+  pop = mk('div', 'tier-popover');
+  pop.innerHTML = `<h3>Edit price range</h3>
+    <label><b>From $</b><input class="lo" type="number" step="0.01" min="0"></label>
+    <label><b>To $</b><input class="hi" type="number" step="0.01" min="0" placeholder="No limit"></label>
+    <div><button class="del">Delete</button><button class="save">Save</button></div>`;
+  const q = s => pop.querySelector(s);
+  q('.lo').value = t.lo; q('.hi').value = t.hi === Infinity ? '' : t.hi;
+  pop.style.left = Math.min(evt.clientX, innerWidth - 260) + 'px';
+  pop.style.top = Math.max(8, Math.min(evt.clientY, innerHeight - 220)) + 'px';
+  pop.addEventListener('click', e => e.stopPropagation());
+  q('.save').addEventListener('click', () => {
+    const lo = parseFloat(q('.lo').value), hi = q('.hi').value === '' ? Infinity : parseFloat(q('.hi').value);
+    if (lo >= 0 && hi > lo) { TIERS[idx] = { ...t, lo, hi }; refresh(); }
+    closePop();
+  });
+  q('.del').addEventListener('click', () => { TIERS.splice(idx, 1); refresh(); closePop(); });
+  document.body.appendChild(pop);
+  q('.lo').focus();
+}
+document.addEventListener('click', closePop);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+
+// ── RETAILER SWITCH ──
+function show(r) {
+  closePop();
+  if (document.activeElement && document.activeElement.matches('.bx-price input')) document.activeElement.blur();   // save an open edit first
+  retailer = r;
+  ITEMS = DATA[r];
+  const { site, note, flag } = RETAILERS[r];
+  $('heading').textContent = `Eyeliner Price Ladder: ${site}`;
+  $('summary').textContent = `${samePrice} of the ${DATA.walmart.length} items shown had the same price at Walmart.com and Amazon.com.`;
+  $('source').textContent = `Public-facing prices observed on ${site} on ${OBSERVED_DATE}`;
+  if (flag) $('source').append(mk('b', 'seller-flag', '', flag));
+  $('saleKey').hidden = !ITEMS.some(i => i.was);
+  $('footer').textContent = note(ITEMS);
+  document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
+  // Size columns from observed prices, then lay out any edited ones
+  const now = ITEMS.map(i => i.price);
+  ITEMS.forEach(i => { i.price = i.base; });
+  sizeColumns();
+  ITEMS.forEach((i, n) => { i.price = now[n]; });
+  COLS.forEach(c => packColumn(c.key));
+  buildBoxes();
+  refresh();
+}
+document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => show(b.dataset.r)));
+
+const setBar = () => document.documentElement.style.setProperty('--bar-h', document.querySelector('.title-bar').offsetHeight + 'px');
+addEventListener('resize', setBar);
+new ResizeObserver(setBar).observe(document.querySelector('.title-bar'));   // its height changes between stores on a phone
+document.fonts.ready.then(setBar);
+
+// ── INIT ── add #amazon to the address to open on the Amazon view
+show(location.hash === '#amazon' ? 'amazon' : 'walmart');
+</script>
+</body>
+</html>
