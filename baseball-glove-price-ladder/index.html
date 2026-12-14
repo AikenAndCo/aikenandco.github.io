@@ -133,7 +133,6 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
     </div>
   </div>
   <div class="legend">
-    <span id="saleKey"><b class="sale-key">SALE</b>Walmart.com crossed-out Was price shown next to the sale price</span>
     <span>Click any price to test a change. Click a price range on the right to edit it.</span>
     <span class="swipe-key">Swipe sideways to see every type.</span>
   </div>
@@ -152,11 +151,12 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 
 <script>
 // ── SOURCE ── prices were collected on this date
-const OBSERVED_DATE = '12/13/2026';
+const OBSERVED_DATE = '12/14/2026';
 const RETAILERS = {
   walmart: {
     site: 'Walmart.com',
-    note: a => `Public-facing prices observed on Walmart.com on ${OBSERVED_DATE}. Shows ${a.length} gloves and mitts listed as sold by Walmart.com and priced under $100, from Walmart.com search results collected for Sacramento, CA. Third-party marketplace sellers are not included. One size per product line is shown; other sizes, colors and throwing hands of the same glove can be priced differently. SALE means Walmart.com showed a higher crossed-out Was price. Prices are per glove. Prices can change and vary by location. Product names are trademarks of their respective owners.`,
+    note: a => `Public-facing prices observed on Walmart.com on ${OBSERVED_DATE}, from the first page of results for seven Walmart.com searches with the store set to Secaucus, NJ. Shows ${a.length} gloves and mitts listed as sold by Walmart.com, right-hand throw, and priced under $100. Third-party marketplace sellers are not included. One size per product line is shown, the one closest to the usual size for its type; other sizes, colors and throwing hands of the same glove can be priced differently. The search results did not include crossed-out prices, so any sale prices are not marked. Prices are per glove. Prices can change and vary by location. Product names are trademarks of their respective owners.`,
+
   },
 };
 
@@ -164,58 +164,50 @@ const RETAILERS = {
 const BRANDS = {
   'Franklin':  ['#2E5E9E','#173A6B'],
   'MacGregor': ['#3E4658','#20252F'],
-  'Easton':    ['#2F7C86','#1A515A'],
+  'Ortiz34':   ['#2F7C86','#1A515A'],
   'Mizuno':    ['#1C1C2C','#33334A'],
   'Wilson':    ['#7A4A2B','#4E2D18'],
   'Rawlings':  ['#A3242B','#6E141A'],
 };
 const DATA = {
   walmart: [
-    ["youth", "Franklin", "Shok Sorb Teeball 10.5\"", 11.98, 1, 14.60],
-    ["youth", "Rawlings", "Players Series T-Ball 9\"", 13.97, 1, 19.99],
+    ["youth", "Franklin", "Shok Sorb Teeball 10.5\"", 11.98, 1],
+    ["youth", "Franklin", "Air Tech Teeball 8.5\"", 16.99, 1],
     ["youth", "Franklin", "RTP Kids Teeball 10.5\"", 16.91, 1],
-    ["youth", "Franklin", "Air Tech Kids Teeball 8.5\"", 16.99, 1],
-    ["youth", "Rawlings", "Players Series Youth 10\"", 19.99, 1],
-    ["youth", "Wilson", "A200 EZ Catch T-Ball 10\"", 21.20, 1, 24.95],
-    ["youth", "Rawlings", "Playmaker Youth 11.5\"", 29.97, 1, 34.99],
-    ["youth", "Easton", "Ghost Flex Youth 10\"", 32.50, 1, 38.20],
+    ["youth", "Rawlings", "Players Series Youth 10\"", 17.98, 1],
+    ["youth", "Ortiz34", "Graffiti T-Ball 9\"", 18.06, 1],
+    ["youth", "Wilson", "A200 EZ Catch T-Ball 10\"", 21.2, 1],
+    ["youth", "Rawlings", "Playmaker Youth 11.5\"", 29.97, 1],
+    ["youth", "Franklin", "RTP Pro 10\"", 34.73, 1],
     ["youth", "Mizuno", "Utility Youth 11.5\"", 34.97, 1],
-    ["youth", "Rawlings", "Sure Catch Youth 10\"", 36.32, 1, 49.99],
     ["youth", "Wilson", "Ultra Youth Utility 11.5\"", 44.94, 1],
-    ["youth", "Rawlings", "Flex Palm Youth 11\"", 44.99, 1],
-    ["youth", "Rawlings", "Select Pro Lite 12\"", 56.24, 1, 74.99],
+    ["youth", "Rawlings", "Sure Catch Youth 11.5\"", 49.95, 1],
+    ["youth", "Rawlings", "Select Pro Lite 10.5\"", 58.39, 1],
     ["youth", "Wilson", "A500 Youth Utility 11.5\"", 59.24, 1],
     ["youth", "Wilson", "A450 Youth 12\"", 59.94, 1],
-    ["youth", "Rawlings", "Select Series Youth 12\"", 59.97, 1, 74.99],
-    ["adult", "Franklin", "Field Master 12.5\"", 18.31, 1, 24.99],
-    ["adult", "Wilson", "A700 Outfield 12.5\"", 38.75, 1],
-    ["adult", "Franklin", "RTP Pro 12\"", 39.69, 1, 49.99],
-    ["adult", "Rawlings", "RBG36 Recreational 12.5\"", 39.97, 1, 59.99],
-    ["adult", "Rawlings", "Renegade Infield 12\"", 46.65, 1, 69.99],
-    ["adult", "Franklin", "ProFlex Adult 12.5\"", 47.49, 1],
-    ["adult", "Rawlings", "Pro Select 12.5\"", 49.97, 1, 59.99],
-    ["adult", "Rawlings", "Player Preferred 13\"", 58.35, 1],
-    ["adult", "Rawlings", "Sandlot Infield 11.75\"", 71.00, 1],
+    ["youth", "Rawlings", "Select Series Youth 12\"", 59.97, 1],
+    ["adult", "Franklin", "Field Master 12.5\"", 18.31, 1],
+    ["adult", "Rawlings", "RBG36 Recreational 12.5\"", 39.97, 1],
+    ["adult", "Rawlings", "Renegade Infield 12\"", 46.65, 1],
+    ["adult", "Rawlings", "Pro Select 12.5\"", 49.97, 1],
+    ["adult", "Rawlings", "Player Preferred 13\"", 52.52, 1],
+    ["adult", "Rawlings", "Sandlot Outfield 12.75\"", 55.2, 1],
     ["softball", "Rawlings", "Players Series Fastpitch 11\"", 22.97, 1],
-    ["softball", "Franklin", "Fastpitch Pro 11\"", 24.68, 1, 34.99],
-    ["softball", "Rawlings", "Fastpitch 11.5\"", 29.97, 1, 39.99],
+    ["softball", "Franklin", "Fastpitch Pro 12\"", 29.73, 1],
+    ["softball", "Rawlings", "Fastpitch 11.5\"", 29.97, 1],
     ["softball", "Franklin", "Field Master Fastpitch 12\"", 29.99, 1],
-    ["softball", "Rawlings", "RSB Slowpitch 13\"", 44.97, 1, 54.99],
-    ["softball", "Rawlings", "Fastpitch Series Youth 12\"", 44.97, 1, 49.99],
-    ["softball", "Rawlings", "Flex Palm Youth Softball 10\"", 44.99, 1],
-    ["softball", "Wilson", "A440 Flash Fastpitch 12\"", 45.49, 1, 64.95],
-    ["softball", "Rawlings", "Sure Catch Softball 12\"", 49.94, 1],
-    ["softball", "Rawlings", "Player Preferred Slowpitch 14\"", 59.95, 1, 84.99],
-    ["softball", "Rawlings", "Shut Out Youth Softball 11.5\"", 74.17, 1],
-    ["softball", "Wilson", "A500 Siren Fastpitch 12\"", 76.45, 1],
-    ["mitt", "Franklin", "Field Master Catcher's 31.5\"", 24.00, 1],
+    ["softball", "Rawlings", "Fastpitch Series Youth 12\"", 35.97, 1],
+    ["softball", "Rawlings", "RSB Slowpitch 13\"", 44.97, 1],
+    ["softball", "Wilson", "A440 Flash Fastpitch 12\"", 45.49, 1],
+    ["softball", "Rawlings", "Sure Catch Softball 11.5\"", 49.99, 1],
+    ["softball", "Rawlings", "Player Preferred Slowpitch 14\"", 59.95, 1],
+    ["softball", "Wilson", "A500 Siren Fastpitch 11.75\"", 76.45, 1],
+    ["mitt", "Franklin", "Field Master Catcher's 31.5\"", 24, 1],
     ["mitt", "Franklin", "Field Master First Base 12.5\"", 29.99, 1],
-    ["mitt", "Rawlings", "Renegade Catcher's 32.5\"", 44.56, 1],
     ["mitt", "MacGregor", "Youth Catcher's 32\"", 49.48, 1],
-    ["mitt", "Rawlings", "Player Preferred First Base 12.5\"", 53.78, 1, 59.78],
+    ["mitt", "Rawlings", "Select Pro Lite First Base 12\"", 56.24, 1],
     ["mitt", "Rawlings", "Select Youth Catcher's 31.5\"", 59.97, 1],
-    ["mitt", "Rawlings", "Player Preferred Catcher's 33\"", 63.30, 1, 74.00],
-    ["mitt", "Franklin", "CTZ5000 First Base 12.5\"", 79.00, 1],
+    ["mitt", "Rawlings", "Player Preferred Catcher's 33\"", 63.3, 1]
   ],
 };
 for (const r in DATA) DATA[r] = DATA[r].map(([form, brand, name, price, pack, was = 0]) => ({ form, brand, name, price, pack, was, base: price, lane: 0, el: null }));
@@ -232,7 +224,7 @@ const tierName = t => t.hi === Infinity ? `${money(t.lo)} and up` : t.lo === 0 ?
 let TIERS = DEFAULT_TIERS.map(t => ({ ...t }));
 
 // ── LAYOUT ── dollars-to-pixels is constant, so the chart grows taller if a price goes above the axis
-const PPD = 15, TOP = 44, ZONE_W = 1296, SEP = 16, BOX_H = 84, GAP = 4, PRICE_CAP = 200, STEP = 5;
+const MINP = 10, PPD = 15, TOP = 44, ZONE_W = 1296, SEP = 16, BOX_H = 84, GAP = 4, PRICE_CAP = 200, STEP = 5;
 const COLS = [
   { key:'youth',    label:'T-Ball & Youth Baseball' },
   { key:'adult',    label:'Adult Baseball' },
@@ -247,7 +239,7 @@ function sizeColumns() {
   COLS.forEach(c => { c.x = x; c.w = c.lanes * slot; x += c.w + SEP; });
 }
 let maxP = 80;
-const stageH = () => TOP + maxP * PPD;
+const stageH = () => TOP + (maxP - MINP) * PPD + 20;
 const y = p => TOP + (maxP - p) * PPD;
 const $ = id => document.getElementById(id);
 const money = p => '$' + p.toFixed(2);
@@ -302,7 +294,7 @@ function drawFrame() {
 
   axis.innerHTML = '';
   axis.appendChild(mk('div', '', `position:absolute;top:${TOP}px;bottom:0;right:8px;width:1.5px;background:var(--navy);`));
-  for (let p = 0; p <= maxP; p += STEP) {
+  for (let p = MINP; p <= maxP; p += STEP) {
     axis.appendChild(mk('div', '', `position:absolute;right:8px;top:${y(p) - 1}px;width:10px;height:1.5px;background:var(--navy);`));
     axis.appendChild(mk('div', '', `position:absolute;right:23px;top:${y(p)}px;transform:translateY(-50%);font:500 19px 'Cormorant Garamond',serif;color:var(--navy);`, '$' + p));
   }
@@ -311,7 +303,7 @@ function drawFrame() {
   if (!frame) { frame = mk('div', '', 'position:absolute;inset:0;'); frame.id = 'frame'; zone.prepend(frame); }
   frame.innerHTML = '';
   TIERS.forEach(t => frame.appendChild(mk('div', 'band', bandCSS(t))));
-  for (let p = 0; p <= maxP; p += STEP) frame.appendChild(mk('div', 'band', `top:${y(p)}px;height:1px;background:rgba(60,65,75,.09);`));
+  for (let p = MINP; p <= maxP; p += STEP) frame.appendChild(mk('div', 'band', `top:${y(p)}px;height:1px;background:rgba(60,65,75,.09);`));
   $('colHeads').replaceChildren();
   COLS.forEach((c, n) => {
     if (n) frame.appendChild(mk('div', '', `position:absolute;top:0;bottom:0;left:${c.x - SEP}px;width:${SEP}px;background:var(--bg);`));
@@ -329,7 +321,7 @@ function drawFrame() {
     $('rail').appendChild(b);
   });
 }
-const bandCSS = t => `top:${y(Math.min(t.hi, maxP))}px;height:${Math.max(0, Math.min(t.hi, maxP) - t.lo) * PPD}px;background:${t.bg};`;
+const bandCSS = t => { const lo = Math.max(t.lo, MINP - 20 / PPD); return `top:${y(Math.min(t.hi, maxP))}px;height:${Math.max(0, Math.min(t.hi, maxP) - lo) * PPD}px;background:${t.bg};`; };
 
 function buildBoxes() {
   $('zone').querySelectorAll('.brand-box').forEach(b => b.remove());
@@ -487,11 +479,10 @@ function show(r) {
   ITEMS = DATA[r];
   const { site, note, flag } = RETAILERS[r];
   $('heading').textContent = `Baseball Glove Price Ladder: ${site}`;
-  const onSale = ITEMS.filter(i => i.was).length, ps = ITEMS.map(i => i.base);
-  $('summary').textContent = `${ITEMS.length} gloves and mitts from ${money(Math.min(...ps))} to ${money(Math.max(...ps))}. ${onSale} showed a crossed-out Was price.`;
+  const ps = ITEMS.map(i => i.base);
+  $('summary').textContent = `Franklin prices below average in every type, at 42 to 70 on the price index. Wilson is the most expensive brand in youth and fastpitch. ${ITEMS.length} gloves and mitts from ${money(Math.min(...ps))} to ${money(Math.max(...ps))}.`;
   $('source').textContent = `Public-facing prices observed on ${site} on ${OBSERVED_DATE}`;
   if (flag) $('source').append(mk('b', 'seller-flag', '', flag));
-  $('saleKey').hidden = !ITEMS.some(i => i.was);
   $('footer').textContent = note(ITEMS);
   // Size columns from observed prices, then lay out any edited ones
   const now = ITEMS.map(i => i.price);
