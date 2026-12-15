@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face { font-family:'Bangers'; src:url('bangers.woff2') format('woff2'); font-display:swap; }
 :root { --navy:#1A2744; --accent:#B42318; --muted:#5B6270; --bg:#1E4D2B; --field:#123620; --chalk:#F3EEDF; }
 * { box-sizing:border-box; margin:0; padding:0; }
 body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; font-size:14px; }
@@ -35,6 +36,24 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 .switch button { font:600 14px 'DM Sans',sans-serif; color:#fff; background:transparent; border:0; border-radius:6px; padding:8px 20px; cursor:pointer; }
 .switch button[aria-pressed=true] { background:#fff; color:var(--field); }
 .switch button:focus-visible { outline:2px solid #8FB4FF; outline-offset:2px; }
+.store-pick { display:flex; flex-direction:column; align-items:center; gap:6px; }
+
+/* Comic burst under the store switch: a bat swings in, the burst pops. Hidden after the first switch. */
+.blam { position:relative; width:250px; height:92px; border:0; background:transparent; cursor:pointer; padding:0; }
+.blam[hidden] { display:none; }
+.blam svg.burst { position:absolute; inset:0; overflow:visible; animation:pop 3.2s ease-out infinite; transform-origin:50% 50%; }
+.blam svg.burst polygon { fill:#fff; stroke:#111; stroke-width:4; stroke-linejoin:miter; }
+.blam span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:400 25px/.95 'Bangers',Impact,sans-serif; letter-spacing:.05em; text-align:center; color:#BF0D3E;
+  text-shadow:2px 2px 0 #111, -1px -1px 0 #111, 1px -1px 0 #111, -1px 1px 0 #111; transform:rotate(-4deg); animation:pop 3.2s ease-out infinite; }
+.blam svg.bat { position:absolute; left:-58px; top:-8px; width:86px; height:86px; transform-origin:12% 88%; animation:swing 3.2s cubic-bezier(.5,0,.2,1) infinite; }
+.blam:focus-visible { outline:2px solid #8FB4FF; outline-offset:4px; }
+@keyframes swing { 0% { transform:rotate(-95deg); opacity:0; } 8% { opacity:1; } 16% { transform:rotate(8deg); } 22% { transform:rotate(18deg); opacity:1; } 30%,100% { transform:rotate(18deg); opacity:0; } }
+@keyframes pop { 0%,14% { transform:scale(.55); } 20% { transform:scale(1.14); } 26%,100% { transform:scale(1); } }
+.blam span { animation-name:popText; }
+@keyframes popText { 0%,14% { transform:rotate(-4deg) scale(.55); } 20% { transform:rotate(-4deg) scale(1.14); } 26%,100% { transform:rotate(-4deg) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .blam svg.burst, .blam span, .blam svg.bat { animation:none; } .blam svg.bat { display:none; } }
+
+.both { padding:14px 24px 0; font:400 32px/1.1 'Bangers',Impact,sans-serif; letter-spacing:.03em; color:var(--chalk); text-shadow:2px 2px 0 rgba(0,0,0,.45); }
 
 .legend { display:flex; gap:24px; align-items:center; padding:12px 24px 10px; font-size:12px; color:rgba(243,238,223,.8); }
 .legend span { display:flex; align-items:center; gap:7px; }
@@ -104,13 +123,14 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 /* Phones and small tablets: the chart keeps its size and scrolls sideways; everything else fits the screen */
 .swipe-key { display:none !important; }
 @media screen and (max-width:900px) {
-  .title-bar, .legend, .index, .footer { position:sticky; left:0; width:100vw; }
+  .title-bar, .both, .legend, .index, .footer { position:sticky; left:0; width:100vw; }
   .title-bar { flex-direction:column; align-items:flex-start; gap:10px; padding:12px 16px; }
   .title-bar { top:calc(0px - var(--bar-h,80px)); }   /* on a phone only the column headings stay pinned */
   #colHeads { top:0; }
   .title-bar h1 { font-size:24px; }
   .title-bar #source { line-height:1.7; }
   .controls { flex-wrap:wrap; gap:8px; }
+  .both { font-size:24px; padding:12px 16px 0; }
   .legend { flex-direction:column; align-items:flex-start; gap:6px; padding:10px 16px; }
   .legend .swipe-key { display:flex !important; font-weight:600; color:var(--chalk); }
   #axis { position:sticky; left:0; z-index:250; background:var(--bg); }
@@ -143,12 +163,20 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
     </div>
     <div class="controls">
       <div id="stateBadge" role="status"></div>
-      <div class="switch" role="group" aria-label="Store">
-        <button data-r="walmart" aria-pressed="true">Walmart.com</button>
-        <button data-r="amazon" aria-pressed="false">Amazon.com</button>
+      <div class="store-pick">
+        <div class="switch" role="group" aria-label="Store">
+          <button data-r="walmart" aria-pressed="true">Walmart.com</button>
+          <button data-r="amazon" aria-pressed="false">Amazon.com</button>
+        </div>
+        <button class="blam" id="blam" aria-label="Switch to the other store">
+          <svg class="burst" viewBox="-6 -4 250 92" aria-hidden="true"><polygon points="238,42 203,48 231,60 186,60 194,73 157,68 147,83 120,71 94,81 83,68 43,75 54,60 14,59 37,48 -3,42 37,36 14,25 54,24 43,9 83,16 94,3 120,13 147,1 157,16 194,11 186,24 231,24 203,36"/></svg>
+          <svg class="bat" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-45 50 50)"><rect x="46" y="62" width="8" height="34" rx="3" fill="#7A4A2B" stroke="#111" stroke-width="2.5"/><rect x="43" y="93" width="14" height="5" rx="2" fill="#5C3720" stroke="#111" stroke-width="2.5"/><path d="M46 64 C44 40 40 22 41 6 Q50 -2 59 6 C60 22 56 40 54 64 Z" fill="#D9A86C" stroke="#111" stroke-width="2.5"/></g></svg>
+          <span>CLICK HERE!<br>SWITCH STORES!</span>
+        </button>
       </div>
     </div>
   </div>
+  <p class="both">Every glove on this page is sold at both Walmart.com and Amazon.com.</p>
   <div class="legend">
     <span>Click any price to test a change. Click a price range on the right to edit it.</span>
     <span class="swipe-key">Swipe sideways to see every type.</span>
@@ -555,7 +583,9 @@ addEventListener('resize', setBar);
 new ResizeObserver(setBar).observe(document.querySelector('.title-bar'));   // its height changes between stores on a phone
 document.fonts.ready.then(setBar);
 
-document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => show(b.dataset.r)));
+const switched = () => { $('blam').hidden = true; };
+document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => { show(b.dataset.r); switched(); }));
+$('blam').addEventListener('click', () => { show(retailer === 'walmart' ? 'amazon' : 'walmart'); switched(); });
 
 // ── INIT ──
 show('walmart');
