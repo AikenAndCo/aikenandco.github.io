@@ -14,16 +14,20 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 @font-face { font-family:'Bangers'; src:url('bangers.woff2') format('woff2'); font-display:swap; }
+@font-face { font-family:'Oswald'; src:url('oswald-600.woff2') format('woff2'); font-weight:600; font-display:swap; }
+@font-face { font-family:'DM Sans'; src:url('dm-sans-400.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:'DM Sans'; src:url('dm-sans-500.woff2') format('woff2'); font-weight:500; font-display:swap; }
+@font-face { font-family:'DM Sans'; src:url('dm-sans-600.woff2') format('woff2'); font-weight:600; font-display:swap; }
+@font-face { font-family:'DM Sans'; src:url('dm-sans-700.woff2') format('woff2'); font-weight:700; font-display:swap; }
 :root { --navy:#1A2744; --accent:#B42318; --muted:#5B6270; --bg:#1E4D2B; --field:#123620; --chalk:#F3EEDF; }
 * { box-sizing:border-box; margin:0; padding:0; }
 body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; font-size:14px; }
 .wrap { width:1440px; margin:0 auto; }
 
 .title-bar { background:var(--field); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
-.title-bar h1 { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:500; color:#fff; line-height:1.1; }
+.title-bar h1 { font-family:'Oswald',sans-serif; font-size:30px; font-weight:600; letter-spacing:.01em; color:#fff; line-height:1.1; }
 .title-bar p { font-size:12px; color:rgba(255,255,255,.72); margin-top:4px; }
 .title-bar #summary { font-size:14px; color:#fff; }
 
@@ -56,7 +60,8 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 .both { padding:14px 24px 0; font:400 32px/1.1 'Bangers',Impact,sans-serif; letter-spacing:.03em; color:var(--chalk); text-shadow:2px 2px 0 rgba(0,0,0,.45); }
 
 .legend { display:flex; gap:24px; align-items:center; padding:12px 24px 10px; font-size:12px; color:rgba(243,238,223,.8); }
-.legend span { display:flex; align-items:center; gap:7px; }
+.legend span { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.legend b { color:var(--chalk); }
 .legend [hidden] { display:none; }
 .seller-flag { margin-left:10px; background:#FFD45C; color:#3A2800; border-radius:3px; padding:1px 7px; font-size:12px; }
 .sale-flag, .sale-key { background:#fff; color:#0B6B43; border:1px solid #0B6B43; border-radius:3px; font-size:10px; font-weight:700; padding:0 5px; }
@@ -77,20 +82,24 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 #colHeads { position:sticky; top:var(--bar-h,80px); z-index:300; height:34px; margin:0 16px; background:var(--bg); box-shadow:0 5px 6px -5px rgba(0,0,0,.45); }
 .col-head { position:absolute; top:0; height:34px; line-height:34px; background:#fff; text-align:center; font-size:13px; font-weight:700; color:#3F4552; }
 
-.brand-box { position:absolute; height:84px; border-radius:5px; overflow:hidden; cursor:pointer; user-select:none; z-index:5; background:#fff; box-shadow:0 3px 10px rgba(0,0,0,.2);
+.brand-box { position:absolute; height:96px; border-radius:5px; overflow:hidden; cursor:pointer; user-select:none; z-index:5; background:#fff; box-shadow:0 3px 10px rgba(0,0,0,.2);
   transition:transform .13s ease, top .35s ease, left .35s ease, width .35s ease; }
 .brand-box:hover, .brand-box:focus-visible { transform:scale(1.07); z-index:200; }
 .brand-box:focus-visible { outline:2px solid #2563EB; outline-offset:2px; }
-.bx-top { height:57px; padding:5px 4px 0; color:#fff; }
-.bx-brand { font-size:9px; font-weight:600; color:rgba(255,255,255,.85); white-space:nowrap; line-height:1.2; letter-spacing:-.02em; }
-.bx-name { font-size:10.5px; letter-spacing:-.02em; font-weight:700; line-height:1.12; margin-top:2px; }
-.bx-price { height:27px; display:flex; align-items:center; justify-content:center; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; color:var(--navy); }
+.bx-top { height:69px; padding:5px 4px 0; color:#fff; position:relative; }
+.vs { position:absolute; left:4px; bottom:4px; font:700 9px/1 'DM Sans',sans-serif; letter-spacing:.04em; padding:2px 4px; border-radius:3px; background:rgba(255,255,255,.92); color:#1A1A1A; white-space:nowrap; }
+.vs.same { background:#F3EEDF; color:#1E4D2B; }
+.vs.up { color:#8A0A2B; }
+.vs.down { color:#1E4D2B; }
+.bx-brand { font-size:10px; font-weight:700; color:#fff; white-space:nowrap; line-height:1.2; letter-spacing:.08em; text-transform:uppercase; }
+.bx-name { font-size:10.5px; max-height:24px; overflow:hidden; letter-spacing:-.02em; font-weight:700; line-height:1.12; margin-top:2px; }
+.bx-price { height:27px; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-size:20px; font-weight:600; letter-spacing:.02em; color:var(--navy); }
 .pack { outline:2px dashed #B57900; outline-offset:1px; }
 .pack .bx-price { flex-direction:column; font-size:17px; line-height:.85; }
 .pack .bx-price small { font:600 9.5px/1.1 'DM Sans',sans-serif; color:var(--muted); }
 .pack-flag, .pack-key { background:#FFD45C; color:#3A2800; font-size:10px; font-weight:700; border-radius:3px; padding:1px 5px; }
 .pack-flag { position:absolute; top:42px; right:4px; font-size:9px; line-height:1.25; padding:1px 4px; }
-.bx-price input { width:88%; font:600 17px 'Cormorant Garamond',serif; text-align:center; color:var(--navy); background:#EEF1F6; border:0; border-bottom:1.5px solid var(--navy); outline:0; }
+.bx-price input { width:88%; font:600 17px 'Oswald',sans-serif; text-align:center; color:var(--navy); background:#EEF1F6; border:0; border-bottom:1.5px solid var(--navy); outline:0; }
 
 .index { margin:18px 16px 0; background:#E4CF9F; border-radius:4px; box-shadow:0 2px 12px rgba(0,0,0,.08); padding:14px 18px 12px; }
 .index h2 { font-size:14px; font-weight:700; color:var(--navy); }
@@ -178,7 +187,7 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
   </div>
   <p class="both">Every glove on this page is sold at both Walmart.com and Amazon.com.</p>
   <div class="legend">
-    <span>Click any price to test a change. Click a price range on the right to edit it.</span>
+    <span><b>How to read it:</b> each box is one glove at the store you're viewing, placed at its price. Higher up costs more. The tag on each box shows the other store's price. Click any price to test a change, or a price range on the right to edit it.</span>
     <span class="swipe-key">Swipe sideways to see every type.</span>
   </div>
   <div>
@@ -299,7 +308,7 @@ const tierName = t => t.hi === Infinity ? `${money(t.lo)} and up` : t.lo === 0 ?
 let TIERS = DEFAULT_TIERS.map(t => ({ ...t }));
 
 // ── LAYOUT ── dollars-to-pixels is constant, so the chart grows taller if a price goes above the axis
-const MINP = 10, PPD = 15, TOP = 44, ZONE_W = 1296, SEP = 16, BOX_H = 84, GAP = 4, PRICE_CAP = 200, STEP = 5;
+const MINP = 10, PPD = 15, TOP = 44, ZONE_W = 1296, SEP = 16, BOX_H = 96, GAP = 4, PRICE_CAP = 200, STEP = 5;
 const COLS = [
   { key:'youth',    label:'T-Ball & Youth Baseball' },
   { key:'adult',    label:'Adult Baseball' },
@@ -378,7 +387,7 @@ function drawFrame() {
   axis.appendChild(mk('div', '', `position:absolute;top:${TOP}px;bottom:0;right:8px;width:1.5px;background:var(--chalk);`));
   for (let p = MINP; p <= maxP; p += STEP) {
     axis.appendChild(mk('div', '', `position:absolute;right:8px;top:${y(p) - 1}px;width:10px;height:1.5px;background:var(--chalk);`));
-    axis.appendChild(mk('div', '', `position:absolute;right:23px;top:${y(p)}px;transform:translateY(-50%);font:500 19px 'Cormorant Garamond',serif;color:var(--chalk);`, '$' + p));
+    axis.appendChild(mk('div', '', `position:absolute;right:23px;top:${y(p)}px;transform:translateY(-50%);font:600 17px 'Oswald',sans-serif;color:var(--chalk);`, '$' + p));
   }
 
   let frame = $('frame');
@@ -437,6 +446,7 @@ function buildBoxes() {
     el.setAttribute('role', 'button');
     const top = mk('div', 'bx-top', `background:linear-gradient(158deg,${c1},${c2});`);
     top.append(mk('div', 'bx-brand', '', i.brand), mk('div', 'bx-name', '', i.name));
+    top.appendChild(mk('div', 'vs'));
     if (i.pack > 1) top.appendChild(mk('div', 'pack-flag', '', i.pack + '-PACK'));
     if (i.was) top.appendChild(mk('div', 'sale-flag', '', 'SALE'));
     el.append(top, mk('div', 'bx-price'));
@@ -456,7 +466,13 @@ function showPrice(i) {
   const flag = i.el.querySelector('.sale-flag');
   if (flag) flag.hidden = !onSale;
   if (i.pack > 1) strip.appendChild(mk('small', '', '', money(i.price / i.pack) + ' each'));
-  i.el.title = `${i.brand} ${i.name}${i.pack > 1 ? ` (${i.pack}-pack, ${money(i.price / i.pack)} each)` : ''}, ${money(i.price)}${onSale ? `, sale price, crossed-out price ${money(i.was)}` : ''}. Click to change the price.`;
+  // Tag: the other store's observed price for the same glove
+  const other = retailer === 'walmart' ? 'amazon' : 'walmart', oName = other === 'walmart' ? 'WALMART' : 'AMAZON';
+  const op = (DATA[other].find(o => itemKey(o) === itemKey(i)) || {}).base, tag = i.el.querySelector('.vs');
+  const gap = op == null ? null : Math.round((op - i.price) * 100) / 100;
+  tag.className = 'vs' + (gap === 0 ? ' same' : gap > 0 ? ' up' : ' down');
+  tag.textContent = gap === 0 ? 'SAME AT BOTH' : `${oName} ${money(op)}`;
+  i.el.title = `${i.brand} ${i.name}${i.pack > 1 ? ` (${i.pack}-pack, ${money(i.price / i.pack)} each)` : ''}, ${money(i.price)}${onSale ? `, sale price, crossed-out price ${money(i.was)}` : ''}. ${gap === 0 ? ` Same price at ${RETAILERS[other].site}.` : op != null ? ` ${money(op)} at ${RETAILERS[other].site}.` : ''} Click to change the price.`;
   i.el.setAttribute('aria-label', i.el.title);
 }
 
