@@ -38,7 +38,7 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 .switch button:focus-visible { outline:2px solid #8FB4FF; outline-offset:2px; }
 .store-pick { display:flex; flex-direction:column; align-items:center; gap:6px; }
 
-/* Comic burst under the store switch: a bat swings in, the burst pops. Hidden after the first switch. */
+/* Comic burst under the store switch: a bat swings in, the burst pops. Clicking it flips stores. */
 .blam { position:relative; width:250px; height:92px; border:0; background:transparent; cursor:pointer; padding:0; }
 .blam[hidden] { display:none; }
 .blam svg.burst { position:absolute; inset:0; overflow:visible; animation:pop 3.2s ease-out infinite; transform-origin:50% 50%; }
@@ -195,18 +195,18 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 </div>
 
 <script>
-// ── SOURCE ── Walmart.com prices were collected on 12/14/2026, Amazon.com prices on 12/15/2026
-let OBSERVED_DATE = '12/14/2026';
+// ── SOURCE ── prices were collected in December 2026 (Walmart.com 12/14, Amazon.com 12/15)
+let OBSERVED_DATE = 'December 2026';
 const SCOPE = a => `Shows only the ${a.length} gloves and mitts found at both Walmart.com and Amazon.com in the same size. `;
 const COMMON = 'One size per glove is shown, the one closest to the usual size for its type. It is shown in right-hand throw where the store sold that size and left-hand throw otherwise, in one color. Other sizes, colors and throwing hands of the same glove can be priced differently. Prices are per glove. Prices can change and vary by location. Product names are trademarks of their respective owners.';
 const RETAILERS = {
   walmart: {
-    site: 'Walmart.com', date: '12/14/2026',
-    note: a => `Public-facing prices observed on Walmart.com on ${OBSERVED_DATE}, from the first page of results for seven Walmart.com searches with the store set to Secaucus, NJ. ` + SCOPE(a) + 'All were listed as sold by Walmart.com; third-party marketplace sellers are not included. The search results did not include crossed-out prices, so any sale prices are not marked. ' + COMMON,
+    site: 'Walmart.com', date: 'December 2026',
+    note: a => `Public-facing prices observed on Walmart.com in ${OBSERVED_DATE}, from the first page of results for seven Walmart.com searches with the store set to Secaucus, NJ. ` + SCOPE(a) + 'All were listed as sold by Walmart.com; third-party marketplace sellers are not included. The search results did not include crossed-out prices, so any sale prices are not marked. ' + COMMON,
   },
   amazon: {
-    site: 'Amazon.com', date: '12/15/2026',
-    note: a => `Public-facing prices observed on Amazon.com on ${OBSERVED_DATE} from product pages, with the delivery address set to ZIP codes in Hudson County, NJ. ` + SCOPE(a) + 'Prices are for gloves sold by Amazon.com; third-party sellers are not included. The seller was not captured for two gloves, the Wilson A700 and A440, so those two prices may be from another seller. Crossed-out list prices shown by Amazon.com are not marked. ' + COMMON,
+    site: 'Amazon.com', date: 'December 2026',
+    note: a => `Public-facing prices observed on Amazon.com in ${OBSERVED_DATE} from product pages, with the delivery address set to ZIP codes in Hudson County, NJ. ` + SCOPE(a) + 'Prices are for gloves sold by Amazon.com; third-party sellers are not included. The seller was not captured for two gloves, the Wilson A700 and A440, so those two prices may be from another seller. Crossed-out list prices shown by Amazon.com are not marked. ' + COMMON,
   },
 };
 
@@ -563,9 +563,9 @@ function show(r) {
   OBSERVED_DATE = date;
   $('heading').textContent = 'Baseball Glove Price Ladder: Walmart.com vs. Amazon.com';
   const ps = ITEMS.map(i => i.base);
-  $('summary').textContent = `${samePrice} of the ${ITEMS.length} gloves cost the same at both stores, to the cent. Amazon.com was higher on ${amzHigher} and lower on ${amzLower}, and the ${ITEMS.length} gloves cost ${pctDiff}% more in total at Amazon.com.`;
+  $('summary').textContent = `${samePrice} of the ${ITEMS.length} gloves cost the same on both websites. The other ${ITEMS.length - samePrice} were mixed: Amazon.com was higher on ${amzHigher} and Walmart.com was higher on ${amzLower}. Overall, Walmart.com was about ${Math.round(pctDiff)}% cheaper in this limited sample from one area of New Jersey.`;
   document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
-  $('source').textContent = `Public-facing prices observed on ${site} on ${OBSERVED_DATE}`;
+  $('source').textContent = `Public-facing prices observed on ${site} in ${OBSERVED_DATE}`;
   if (flag) $('source').append(mk('b', 'seller-flag', '', flag));
   $('footer').textContent = note(ITEMS);
   // Size columns from observed prices, then lay out any edited ones
@@ -583,9 +583,8 @@ addEventListener('resize', setBar);
 new ResizeObserver(setBar).observe(document.querySelector('.title-bar'));   // its height changes between stores on a phone
 document.fonts.ready.then(setBar);
 
-const switched = () => { $('blam').hidden = true; };
-document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => { show(b.dataset.r); switched(); }));
-$('blam').addEventListener('click', () => { show(retailer === 'walmart' ? 'amazon' : 'walmart'); switched(); });
+document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => show(b.dataset.r)));
+$('blam').addEventListener('click', () => show(retailer === 'walmart' ? 'amazon' : 'walmart'));
 
 // ── INIT ──
 show('walmart');
