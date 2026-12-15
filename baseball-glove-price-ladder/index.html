@@ -155,7 +155,7 @@ const OBSERVED_DATE = '12/14/2026';
 const RETAILERS = {
   walmart: {
     site: 'Walmart.com',
-    note: a => `Public-facing prices observed on Walmart.com on ${OBSERVED_DATE}, from the first page of results for seven Walmart.com searches with the store set to Secaucus, NJ. Shows ${a.length} gloves and mitts listed as sold by Walmart.com, right-hand throw, and priced under $100. Third-party marketplace sellers are not included. One size per product line is shown, the one closest to the usual size for its type; other sizes, colors and throwing hands of the same glove can be priced differently. The search results did not include crossed-out prices, so any sale prices are not marked. Prices are per glove. Prices can change and vary by location. Product names are trademarks of their respective owners.`,
+    note: a => `Public-facing prices observed on Walmart.com on ${OBSERVED_DATE}, from the first page of results for seven Walmart.com searches with the store set to Secaucus, NJ. Shows ${a.length} gloves and mitts listed as sold by Walmart.com and priced under $100. Third-party marketplace sellers are not included. One size per product line is shown, the one closest to the usual size for its type, in right-hand throw where Walmart.com listed it and left-hand throw otherwise; other sizes, colors and throwing hands of the same glove can be priced differently. The search results did not include crossed-out prices, so any sale prices are not marked. Prices are per glove. Prices can change and vary by location. Product names are trademarks of their respective owners.`,
 
   },
 };
@@ -164,7 +164,8 @@ const RETAILERS = {
 const BRANDS = {
   'Franklin':  ['#2E5E9E','#173A6B'],
   'MacGregor': ['#3E4658','#20252F'],
-  'Ortiz34':   ['#2F7C86','#1A515A'],
+  'Ortiz34':   ['#5B6B2E','#3A461C'],
+  'Easton':    ['#2F7C86','#1A515A'],
   'Mizuno':    ['#1C1C2C','#33334A'],
   'Wilson':    ['#7A4A2B','#4E2D18'],
   'Rawlings':  ['#A3242B','#6E141A'],
@@ -172,21 +173,25 @@ const BRANDS = {
 const DATA = {
   walmart: [
     ["youth", "Franklin", "Shok Sorb Teeball 10.5\"", 11.98, 1],
-    ["youth", "Franklin", "Air Tech Teeball 8.5\"", 16.99, 1],
     ["youth", "Franklin", "RTP Kids Teeball 10.5\"", 16.91, 1],
+    ["youth", "Franklin", "Air Tech Teeball 8.5\"", 16.99, 1],
     ["youth", "Rawlings", "Players Series Youth 10\"", 17.98, 1],
     ["youth", "Ortiz34", "Graffiti T-Ball 9\"", 18.06, 1],
     ["youth", "Wilson", "A200 EZ Catch T-Ball 10\"", 21.2, 1],
     ["youth", "Rawlings", "Playmaker Youth 11.5\"", 29.97, 1],
     ["youth", "Franklin", "RTP Pro 10\"", 34.73, 1],
     ["youth", "Mizuno", "Utility Youth 11.5\"", 34.97, 1],
+    ["youth", "Easton", "Ghost Flex Youth 12\"", 42.49, 1],
     ["youth", "Wilson", "Ultra Youth Utility 11.5\"", 44.94, 1],
+    ["youth", "Rawlings", "Flex Palm Youth 11\"", 44.99, 1],
     ["youth", "Rawlings", "Sure Catch Youth 11.5\"", 49.95, 1],
     ["youth", "Rawlings", "Select Pro Lite 10.5\"", 58.39, 1],
     ["youth", "Wilson", "A500 Youth Utility 11.5\"", 59.24, 1],
     ["youth", "Wilson", "A450 Youth 12\"", 59.94, 1],
     ["youth", "Rawlings", "Select Series Youth 12\"", 59.97, 1],
     ["adult", "Franklin", "Field Master 12.5\"", 18.31, 1],
+    ["adult", "Wilson", "A700 Outfield 12.5\"", 38.75, 1],
+    ["adult", "Franklin", "ProFlex Adult 12.5\"", 39.2, 1],
     ["adult", "Rawlings", "RBG36 Recreational 12.5\"", 39.97, 1],
     ["adult", "Rawlings", "Renegade Infield 12\"", 46.65, 1],
     ["adult", "Rawlings", "Pro Select 12.5\"", 49.97, 1],
@@ -197,6 +202,7 @@ const DATA = {
     ["softball", "Rawlings", "Fastpitch 11.5\"", 29.97, 1],
     ["softball", "Franklin", "Field Master Fastpitch 12\"", 29.99, 1],
     ["softball", "Rawlings", "Fastpitch Series Youth 12\"", 35.97, 1],
+    ["softball", "Wilson", "A360 Slowpitch 13\"", 42.92, 1],
     ["softball", "Rawlings", "RSB Slowpitch 13\"", 44.97, 1],
     ["softball", "Wilson", "A440 Flash Fastpitch 12\"", 45.49, 1],
     ["softball", "Rawlings", "Sure Catch Softball 11.5\"", 49.99, 1],
@@ -204,7 +210,9 @@ const DATA = {
     ["softball", "Wilson", "A500 Siren Fastpitch 11.75\"", 76.45, 1],
     ["mitt", "Franklin", "Field Master Catcher's 31.5\"", 24, 1],
     ["mitt", "Franklin", "Field Master First Base 12.5\"", 29.99, 1],
+    ["mitt", "Rawlings", "Renegade Catcher's 32.5\"", 44.56, 1],
     ["mitt", "MacGregor", "Youth Catcher's 32\"", 49.48, 1],
+    ["mitt", "Rawlings", "Player Preferred First Base 12.5\"", 53.78, 1],
     ["mitt", "Rawlings", "Select Pro Lite First Base 12\"", 56.24, 1],
     ["mitt", "Rawlings", "Select Youth Catcher's 31.5\"", 59.97, 1],
     ["mitt", "Rawlings", "Player Preferred Catcher's 33\"", 63.3, 1]
@@ -480,7 +488,7 @@ function show(r) {
   const { site, note, flag } = RETAILERS[r];
   $('heading').textContent = `Baseball Glove Price Ladder: ${site}`;
   const ps = ITEMS.map(i => i.base);
-  $('summary').textContent = `Franklin prices below average in every type, at 42 to 70 on the price index. Wilson is the most expensive brand in youth and fastpitch. ${ITEMS.length} gloves and mitts from ${money(Math.min(...ps))} to ${money(Math.max(...ps))}.`;
+  $('summary').textContent = `Franklin prices below average in every type, at 55 to 70 on the price index. Wilson is the most expensive brand in youth and fastpitch. ${ITEMS.length} gloves and mitts from ${money(Math.min(...ps))} to ${money(Math.max(...ps))}.`;
   $('source').textContent = `Public-facing prices observed on ${site} on ${OBSERVED_DATE}`;
   if (flag) $('source').append(mk('b', 'seller-flag', '', flag));
   $('footer').textContent = note(ITEMS);
