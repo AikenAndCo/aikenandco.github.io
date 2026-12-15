@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Baseball Glove Price Ladder: Walmart.com vs. Amazon.com</title>
-<meta name="claude:search" content="An interactive price ladder of 27 baseball and softball gloves sold by both Walmart.com and Amazon.com, with a switch between the two stores, laid out on one price scale across youth, adult, softball, and catcher's and first base mitts. Click any price to test a change, edit the price bands, or pick a brand as the base for a price index table. Brand-colored boxes on a vertical dollar axis, like a competitive pricing chart.">
+<meta name="claude:search" content="An interactive price ladder of 27 baseball and softball gloves sold by both Walmart.com and Amazon.com, with a switch between the two stores, laid out on one price scale across youth and adult baseball and softball. Click any price to test a change, edit the price bands, or pick a brand as the base for a price index table. Brand-colored boxes on a vertical dollar axis, like a competitive pricing chart.">
 <meta name="description" content="Does Amazon.com match Walmart.com on price? Public prices for 27 baseball and softball gloves sold by both stores, on one interactive price ladder.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jeffaiken.ai/baseball-glove-price-ladder/">
@@ -82,17 +82,17 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 #colHeads { position:sticky; top:var(--bar-h,80px); z-index:300; height:34px; margin:0 16px; background:var(--bg); box-shadow:0 5px 6px -5px rgba(0,0,0,.45); }
 .col-head { position:absolute; top:0; height:34px; line-height:34px; background:#fff; text-align:center; font-size:13px; font-weight:700; color:#3F4552; }
 
-.brand-box { position:absolute; height:96px; border-radius:5px; overflow:hidden; cursor:pointer; user-select:none; z-index:5; background:#fff; box-shadow:0 3px 10px rgba(0,0,0,.2);
+.brand-box { position:absolute; height:104px; border-radius:5px; overflow:hidden; cursor:pointer; user-select:none; z-index:5; background:#fff; box-shadow:0 3px 10px rgba(0,0,0,.2);
   transition:transform .13s ease, top .35s ease, left .35s ease, width .35s ease; }
 .brand-box:hover, .brand-box:focus-visible { transform:scale(1.07); z-index:200; }
 .brand-box:focus-visible { outline:2px solid #2563EB; outline-offset:2px; }
-.bx-top { height:69px; padding:5px 4px 0; color:#fff; position:relative; }
+.bx-top { height:77px; padding:5px 4px 0; color:#fff; position:relative; }
 .vs { position:absolute; left:4px; bottom:4px; font:700 9px/1 'DM Sans',sans-serif; letter-spacing:.04em; padding:2px 4px; border-radius:3px; background:rgba(255,255,255,.92); color:#1A1A1A; white-space:nowrap; }
 .vs.same { background:#F3EEDF; color:#1E4D2B; }
 .vs.up { color:#8A0A2B; }
 .vs.down { color:#1E4D2B; }
 .bx-brand { font-size:10px; font-weight:700; color:#fff; white-space:nowrap; line-height:1.2; letter-spacing:.08em; text-transform:uppercase; }
-.bx-name { font-size:10.5px; max-height:24px; overflow:hidden; letter-spacing:-.02em; font-weight:700; line-height:1.12; margin-top:2px; }
+.bx-name { font-size:10.5px; max-height:36px; overflow:hidden; letter-spacing:-.02em; font-weight:700; line-height:1.12; margin-top:2px; }
 .bx-price { height:27px; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-size:20px; font-weight:600; letter-spacing:.02em; color:var(--navy); }
 .pack { outline:2px dashed #B57900; outline-offset:1px; }
 .pack .bx-price { flex-direction:column; font-size:17px; line-height:.85; }
@@ -207,7 +207,7 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 // ── SOURCE ── prices were collected in December 2026 (Walmart.com 12/14, Amazon.com 12/15)
 let OBSERVED_DATE = 'December 2026';
 const SCOPE = a => `Shows only the ${a.length} gloves and mitts found at both Walmart.com and Amazon.com in the same size. `;
-const COMMON = 'One size per glove is shown, the one closest to the usual size for its type. It is shown in right-hand throw where the store sold that size and left-hand throw otherwise, in one color. Other sizes, colors and throwing hands of the same glove can be priced differently. Prices are per glove. Prices can change and vary by location. Product names are trademarks of their respective owners.';
+const COMMON = 'Gloves are grouped by the age group the store listing names. Three listings named none, so they are grouped by size: the Franklin Fastpitch Pro 12\" with the youth fastpitch gloves of the same size, the Franklin Field Master 31.5\" catcher\'s mitt as youth, and the Field Master 12.5\" first base mitt as adult, like the Field Master 12.5\" glove. Catcher\'s and first base mitts are grouped with baseball. One size per glove is shown, the one closest to the usual size for its type. It is shown in right-hand throw where the store sold that size and left-hand throw otherwise, in one color. Other sizes, colors and throwing hands of the same glove can be priced differently. Prices are per glove. Prices can change and vary by location. Product names are trademarks of their respective owners.';
 const RETAILERS = {
   walmart: {
     site: 'Walmart.com', date: 'December 2026',
@@ -235,7 +235,7 @@ const DATA = {
     ["youth", "Ortiz34", "Graffiti T-Ball 9\"", 18.06, 1],
     ["youth", "Wilson", "A200 EZ Catch T-Ball 10\"", 21.2, 1],
     ["youth", "Franklin", "RTP Pro 10\"", 34.73, 1],
-    ["softball", "Easton", "Ghost Flex Youth Fastpitch 12\"", 42.49, 1],
+    ["ysoft", "Easton", "Ghost Flex Youth Fastpitch 12\"", 42.49, 1],
     ["youth", "Rawlings", "Flex Palm Youth 11\"", 44.99, 1],
     ["youth", "Rawlings", "Sure Catch Youth 11.5\"", 49.95, 1],
     ["youth", "Rawlings", "Select Pro Lite 10.5\"", 58.39, 1],
@@ -245,17 +245,17 @@ const DATA = {
     ["adult", "Rawlings", "Renegade Infield 12\"", 46.65, 1],
     ["adult", "Rawlings", "Player Preferred 13\"", 52.52, 1],
     ["adult", "Rawlings", "Sandlot Outfield 12.75\"", 55.2, 1],
-    ["softball", "Franklin", "Fastpitch Pro 12\"", 29.73, 1],
-    ["softball", "Wilson", "A360 Slowpitch 13\"", 42.92, 1],
-    ["softball", "Rawlings", "RSB Slowpitch 13\"", 44.97, 1],
-    ["softball", "Wilson", "A440 Flash Fastpitch 12\"", 45.49, 1],
-    ["softball", "Rawlings", "Sure Catch Softball 11.5\"", 49.99, 1],
-    ["softball", "Rawlings", "Player Preferred Slowpitch 14\"", 59.95, 1],
-    ["softball", "Wilson", "A500 Siren Fastpitch 11.75\"", 76.45, 1],
-    ["mitt", "Franklin", "Field Master Catcher's 31.5\"", 24, 1],
-    ["mitt", "Franklin", "Field Master First Base 12.5\"", 29.99, 1],
-    ["mitt", "Rawlings", "Renegade Catcher's 32.5\"", 44.56, 1],
-    ["mitt", "Rawlings", "Player Preferred First Base 12.5\"", 53.78, 1]
+    ["ysoft", "Franklin", "Fastpitch Pro 12\"", 29.73, 1],
+    ["asoft", "Wilson", "A360 Slowpitch 13\"", 42.92, 1],
+    ["asoft", "Rawlings", "RSB Slowpitch 13\"", 44.97, 1],
+    ["ysoft", "Wilson", "A440 Flash Fastpitch 12\"", 45.49, 1],
+    ["ysoft", "Rawlings", "Sure Catch Softball 11.5\"", 49.99, 1],
+    ["asoft", "Rawlings", "Player Preferred Slowpitch 14\"", 59.95, 1],
+    ["ysoft", "Wilson", "A500 Siren Fastpitch 11.75\"", 76.45, 1],
+    ["youth", "Franklin", "Field Master Catcher's Mitt 31.5\"", 24, 1],
+    ["adult", "Franklin", "Field Master First Base Mitt 12.5\"", 29.99, 1],
+    ["youth", "Rawlings", "Renegade Catcher's Mitt 32.5\"", 44.56, 1],
+    ["adult", "Rawlings", "Player Preferred First Base Mitt 12.5\"", 53.78, 1]
   ],
   amazon: [
     ["youth", "Franklin", "Shok Sorb Teeball 10.5\"", 19.88, 1],
@@ -264,7 +264,7 @@ const DATA = {
     ["youth", "Ortiz34", "Graffiti T-Ball 9\"", 18.06, 1],
     ["youth", "Wilson", "A200 EZ Catch T-Ball 10\"", 32.81, 1],
     ["youth", "Franklin", "RTP Pro 10\"", 44.99, 1],
-    ["softball", "Easton", "Ghost Flex Youth Fastpitch 12\"", 49.99, 1],
+    ["ysoft", "Easton", "Ghost Flex Youth Fastpitch 12\"", 49.99, 1],
     ["youth", "Rawlings", "Flex Palm Youth 11\"", 44.99, 1],
     ["youth", "Rawlings", "Sure Catch Youth 11.5\"", 42.39, 1],
     ["youth", "Rawlings", "Select Pro Lite 10.5\"", 58.39, 1],
@@ -274,17 +274,17 @@ const DATA = {
     ["adult", "Rawlings", "Renegade Infield 12\"", 39.7, 1],
     ["adult", "Rawlings", "Player Preferred 13\"", 52.52, 1],
     ["adult", "Rawlings", "Sandlot Outfield 12.75\"", 55.2, 1],
-    ["softball", "Franklin", "Fastpitch Pro 12\"", 27.69, 1],
-    ["softball", "Wilson", "A360 Slowpitch 13\"", 45.0, 1],
-    ["softball", "Rawlings", "RSB Slowpitch 13\"", 49.99, 1],
-    ["softball", "Wilson", "A440 Flash Fastpitch 12\"", 45.49, 1],
-    ["softball", "Rawlings", "Sure Catch Softball 11.5\"", 49.99, 1],
-    ["softball", "Rawlings", "Player Preferred Slowpitch 14\"", 53.96, 1],
-    ["softball", "Wilson", "A500 Siren Fastpitch 11.75\"", 76.45, 1],
-    ["mitt", "Franklin", "Field Master Catcher's 31.5\"", 24.0, 1],
-    ["mitt", "Franklin", "Field Master First Base 12.5\"", 24.98, 1],
-    ["mitt", "Rawlings", "Renegade Catcher's 32.5\"", 46.45, 1],
-    ["mitt", "Rawlings", "Player Preferred First Base 12.5\"", 65.02, 1]
+    ["ysoft", "Franklin", "Fastpitch Pro 12\"", 27.69, 1],
+    ["asoft", "Wilson", "A360 Slowpitch 13\"", 45.0, 1],
+    ["asoft", "Rawlings", "RSB Slowpitch 13\"", 49.99, 1],
+    ["ysoft", "Wilson", "A440 Flash Fastpitch 12\"", 45.49, 1],
+    ["ysoft", "Rawlings", "Sure Catch Softball 11.5\"", 49.99, 1],
+    ["asoft", "Rawlings", "Player Preferred Slowpitch 14\"", 53.96, 1],
+    ["ysoft", "Wilson", "A500 Siren Fastpitch 11.75\"", 76.45, 1],
+    ["youth", "Franklin", "Field Master Catcher's Mitt 31.5\"", 24.0, 1],
+    ["adult", "Franklin", "Field Master First Base Mitt 12.5\"", 24.98, 1],
+    ["youth", "Rawlings", "Renegade Catcher's Mitt 32.5\"", 46.45, 1],
+    ["adult", "Rawlings", "Player Preferred First Base Mitt 12.5\"", 65.02, 1]
   ],
 };
 for (const r in DATA) DATA[r] = DATA[r].map(([form, brand, name, price, pack, was = 0]) => ({ form, brand, name, price, pack, was, base: price, lane: 0, el: null }));
@@ -308,12 +308,12 @@ const tierName = t => t.hi === Infinity ? `${money(t.lo)} and up` : t.lo === 0 ?
 let TIERS = DEFAULT_TIERS.map(t => ({ ...t }));
 
 // ── LAYOUT ── dollars-to-pixels is constant, so the chart grows taller if a price goes above the axis
-const MINP = 10, PPD = 15, TOP = 44, ZONE_W = 1296, SEP = 16, BOX_H = 96, GAP = 4, PRICE_CAP = 200, STEP = 5;
+const MINP = 10, PPD = 15, TOP = 44, ZONE_W = 1296, SEP = 16, BOX_H = 104, GAP = 4, PRICE_CAP = 200, STEP = 5;
 const COLS = [
-  { key:'youth',    label:'T-Ball & Youth Baseball' },
-  { key:'adult',    label:'Adult Baseball' },
-  { key:'softball', label:'Fastpitch & Slowpitch' },
-  { key:'mitt',     label:"Catcher's & First Base" },
+  { key:'youth', label:'Youth & T-Ball Baseball' },
+  { key:'adult', label:'Adult Baseball' },
+  { key:'ysoft', label:'Youth Softball' },
+  { key:'asoft', label:'Adult Softball' },
 ];
 // Each type gets as many lanes as its observed prices need; lanes share the fixed width evenly
 function sizeColumns() {
