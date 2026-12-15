@@ -4,7 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Baseball Glove Price Ladder: Walmart.com vs. Amazon.com</title>
-<meta name="claude:search" content="An interactive price ladder of 28 baseball and softball gloves sold by both Walmart.com and Amazon.com, with a switch between the two stores, laid out on one price scale across youth, adult, softball, and catcher's and first base mitts. Click any price to test a change, edit the price bands, or pick a brand as the base for a price index table. Brand-colored boxes on a vertical dollar axis, like a competitive pricing chart.">
+<meta name="claude:search" content="An interactive price ladder of 27 baseball and softball gloves sold by both Walmart.com and Amazon.com, with a switch between the two stores, laid out on one price scale across youth, adult, softball, and catcher's and first base mitts. Click any price to test a change, edit the price bands, or pick a brand as the base for a price index table. Brand-colored boxes on a vertical dollar axis, like a competitive pricing chart.">
+<meta name="description" content="Does Amazon.com match Walmart.com on price? Public prices for 27 baseball and softball gloves sold by both stores, on one interactive price ladder.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jeffaiken.ai/baseball-glove-price-ladder/">
+<meta property="og:title" content="Baseball Glove Price Ladder: Walmart.com vs. Amazon.com">
+<meta property="og:description" content="Does Amazon.com match Walmart.com on price? Public prices for 27 baseball and softball gloves sold by both stores, on one interactive price ladder.">
+<meta property="og:image" content="https://jeffaiken.ai/baseball-glove-price-ladder/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root { --navy:#1A2744; --accent:#B42318; --muted:#5B6270; --bg:#F4F6F9; }
@@ -169,7 +178,7 @@ const RETAILERS = {
   },
   amazon: {
     site: 'Amazon.com', date: '12/15/2026',
-    note: a => `Public-facing prices observed on Amazon.com on ${OBSERVED_DATE} from product pages, with the delivery ZIP code set to Secaucus, NJ (07094) or Weehawken, NJ (07086). ` + SCOPE(a) + 'Prices are for gloves sold by Amazon.com; third-party sellers are not included. The seller was not captured for two gloves, the Wilson A700 and A440, so those two prices may be from another seller. Crossed-out list prices shown by Amazon.com are not marked. ' + COMMON,
+    note: a => `Public-facing prices observed on Amazon.com on ${OBSERVED_DATE} from product pages, with the delivery address set to ZIP codes in Hudson County, NJ. ` + SCOPE(a) + 'Prices are for gloves sold by Amazon.com; third-party sellers are not included. The seller was not captured for two gloves, the Wilson A700 and A440, so those two prices may be from another seller. Crossed-out list prices shown by Amazon.com are not marked. ' + COMMON,
   },
 };
 
@@ -193,7 +202,6 @@ const DATA = {
     ["youth", "Rawlings", "Flex Palm Youth 11\"", 44.99, 1],
     ["youth", "Rawlings", "Sure Catch Youth 11.5\"", 49.95, 1],
     ["youth", "Rawlings", "Select Pro Lite 10.5\"", 58.39, 1],
-    ["youth", "Wilson", "A500 Youth Utility 11.5\"", 59.24, 1],
     ["youth", "Wilson", "A450 Youth 12\"", 59.94, 1],
     ["adult", "Franklin", "Field Master 12.5\"", 18.31, 1],
     ["adult", "Wilson", "A700 Outfield 12.5\"", 38.75, 1],
@@ -223,7 +231,6 @@ const DATA = {
     ["youth", "Rawlings", "Flex Palm Youth 11\"", 44.99, 1],
     ["youth", "Rawlings", "Sure Catch Youth 11.5\"", 42.39, 1],
     ["youth", "Rawlings", "Select Pro Lite 10.5\"", 58.39, 1],
-    ["youth", "Wilson", "A500 Youth Utility 11.5\"", 84.95, 1],
     ["youth", "Wilson", "A450 Youth 12\"", 52.99, 1],
     ["adult", "Franklin", "Field Master 12.5\"", 18.31, 1],
     ["adult", "Wilson", "A700 Outfield 12.5\"", 38.75, 1],
@@ -248,6 +255,8 @@ const itemKey = i => i.form + '|' + i.brand + '|' + i.name;
 const atAmazon = new Map(DATA.amazon.map(i => [itemKey(i), i.base]));
 const pairs = DATA.walmart.map(i => [i.base, atAmazon.get(itemKey(i))]);
 const samePrice = pairs.filter(([w, a]) => w === a).length;
+const sum = L => L.reduce((t, i) => t + i.base, 0);
+const pctDiff = ((sum(DATA.amazon) / sum(DATA.walmart) - 1) * 100).toFixed(1);
 const amzHigher = pairs.filter(([w, a]) => a > w).length, amzLower = pairs.filter(([w, a]) => a < w).length;
 let retailer = 'walmart';
 let ITEMS = DATA[retailer];
@@ -271,7 +280,14 @@ const COLS = [
 ];
 // Each type gets as many lanes as its observed prices need; lanes share the fixed width evenly
 function sizeColumns() {
-  COLS.forEach(c => { packColumn(c.key); c.lanes = Math.max(...inCol(c.key).map(i => i.lane + 1)); });
+  // Lanes per type are the most either store needs, so the layout holds still when switching
+  const shown = ITEMS;
+  COLS.forEach(c => { c.lanes = 1; });
+  Object.values(DATA).forEach(list => {
+    ITEMS = list;
+    COLS.forEach(c => { packColumn(c.key); c.lanes = Math.max(c.lanes, ...inCol(c.key).map(i => i.lane + 1)); });
+  });
+  ITEMS = shown;
   const slot = (ZONE_W - SEP * (COLS.length - 1)) / COLS.reduce((n, c) => n + c.lanes, 0);
   let x = 0;
   COLS.forEach(c => { c.x = x; c.w = c.lanes * slot; x += c.w + SEP; });
@@ -517,9 +533,9 @@ function show(r) {
   ITEMS = DATA[r];
   const { site, note, flag, date } = RETAILERS[r];
   OBSERVED_DATE = date;
-  $('heading').textContent = `Baseball Glove Price Ladder: ${site}`;
+  $('heading').textContent = 'Baseball Glove Price Ladder: Walmart.com vs. Amazon.com';
   const ps = ITEMS.map(i => i.base);
-  $('summary').textContent = `${samePrice} of the ${ITEMS.length} gloves cost the same at both stores. Amazon.com was higher on ${amzHigher} and lower on ${amzLower}. ${site} prices run from ${money(Math.min(...ps))} to ${money(Math.max(...ps))}.`;
+  $('summary').textContent = `${samePrice} of the ${ITEMS.length} gloves cost the same at both stores, to the cent. Amazon.com was higher on ${amzHigher} and lower on ${amzLower}, and the ${ITEMS.length} gloves cost ${pctDiff}% more in total at Amazon.com.`;
   document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
   $('source').textContent = `Public-facing prices observed on ${site} on ${OBSERVED_DATE}`;
   if (flag) $('source').append(mk('b', 'seller-flag', '', flag));
