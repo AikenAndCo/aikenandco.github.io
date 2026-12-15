@@ -66,12 +66,12 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 
 .chart { display:flex; padding:0 16px; }
 #axis { width:62px; position:relative; flex-shrink:0; }
-#zone { position:relative; flex-shrink:0; background:#fff; border-radius:4px 0 0 4px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+#zone { position:relative; flex-shrink:0; background:#2F6B35; overflow:hidden; border-radius:4px 0 0 4px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
 #rail { width:46px; position:relative; flex-shrink:0; }
 .band { position:absolute; left:0; right:0; }
 .rail-band { position:absolute; left:0; right:0; border:0; border-left:1px solid #fff; border-bottom:1px solid #fff; cursor:pointer; display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .rail-band:hover { filter:brightness(.94); }
-.rail-band span { writing-mode:vertical-rl; transform:rotate(180deg); font:700 11px 'DM Sans',sans-serif; letter-spacing:.04em; white-space:nowrap; color:#3F4552; }
+.rail-band span { writing-mode:vertical-rl; transform:rotate(180deg); font:700 11px 'DM Sans',sans-serif; letter-spacing:.04em; white-space:nowrap; color:#4A3818; }
 /* Frozen while scrolling: title bar, then the glove type headings (until the chart ends) */
 .title-bar { position:sticky; top:0; z-index:400; }
 #colHeads { position:sticky; top:var(--bar-h,80px); z-index:300; height:34px; margin:0 16px; background:var(--bg); box-shadow:0 5px 6px -5px rgba(0,0,0,.45); }
@@ -92,22 +92,22 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 .pack-flag { position:absolute; top:42px; right:4px; font-size:9px; line-height:1.25; padding:1px 4px; }
 .bx-price input { width:88%; font:600 17px 'Cormorant Garamond',serif; text-align:center; color:var(--navy); background:#EEF1F6; border:0; border-bottom:1.5px solid var(--navy); outline:0; }
 
-.index { margin:18px 16px 0; background:#fff; border-radius:4px; box-shadow:0 2px 12px rgba(0,0,0,.08); padding:14px 18px 12px; }
+.index { margin:18px 16px 0; background:#E4CF9F; border-radius:4px; box-shadow:0 2px 12px rgba(0,0,0,.08); padding:14px 18px 12px; }
 .index h2 { font-size:14px; font-weight:700; color:var(--navy); }
-.index p { font-size:12px; color:var(--muted); margin:2px 0 8px; }
+.index p { font-size:12px; color:#5A4626; margin:2px 0 8px; }
 .index table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; font-variant-numeric:tabular-nums; }
-.index th, .index td { padding:6px 4px; text-align:center; border-top:1px solid #E6E9EF; }
+.index th, .index td { padding:6px 4px; text-align:center; border-top:1px solid rgba(90,60,20,.22); }
 .index thead th { border-top:0; font-size:11.5px; font-weight:600; color:#3F4552; }
 .index th:first-child { text-align:left; width:190px; font-weight:600; }
-.index .hb { color:var(--navy); font-weight:700; background:#EAF0FA; }
-.index th small { display:block; font-size:11px; font-weight:500; color:var(--muted); }
+.index .hb { color:var(--navy); font-weight:700; background:#F3E6C6; }
+.index th small { display:block; font-size:11px; font-weight:500; color:#5A4626; }
 .index h2 { display:flex; align-items:center; gap:8px; }
 .index select, #customPrice { font:600 14px 'DM Sans',sans-serif; color:var(--navy); background:#fff; border:1px solid #AEB7C6; border-radius:5px; padding:5px 8px; }
 .index select { cursor:pointer; }
 #customPrice { width:78px; margin-left:3px; }
 #customPrice[aria-invalid=true] { border-color:var(--accent); background:#FCF2F4; }
 .index select:focus-visible, #customPrice:focus-visible { outline:2px solid #2563EB; outline-offset:1px; }
-.index .na { color:#A8AEBA; }
+.index .na { color:#A08A63; }
 
 .footer { padding:14px 24px 22px; font-size:12px; line-height:1.5; color:rgba(243,238,223,.8); }
 
@@ -290,10 +290,10 @@ let retailer = 'walmart';
 let ITEMS = DATA[retailer];
 
 const DEFAULT_TIERS = [   // labels are written from the prices; hi: Infinity means no upper limit
-  { lo:0,  hi:20,       bg:'#F3F4F7' },
-  { lo:20, hi:35,       bg:'#E8EAEF' },
-  { lo:35, hi:55,       bg:'#DBDFE6' },
-  { lo:55, hi:Infinity, bg:'#CCD2DC' },
+  { lo:0,  hi:20,       bg:'#EFE3C8' },
+  { lo:20, hi:35,       bg:'#E3D2AE' },
+  { lo:35, hi:55,       bg:'#D6C196' },
+  { lo:55, hi:Infinity, bg:'#C9AF7F' },
 ];
 const tierName = t => t.hi === Infinity ? `${money(t.lo)} and up` : t.lo === 0 ? `Under ${money(t.hi)}` : `${money(t.lo)} to ${money(t.hi)}`;
 let TIERS = DEFAULT_TIERS.map(t => ({ ...t }));
@@ -383,12 +383,13 @@ function drawFrame() {
 
   let frame = $('frame');
   if (!frame) { frame = mk('div', '', 'position:absolute;inset:0;'); frame.id = 'frame'; zone.prepend(frame); }
-  frame.innerHTML = '';
-  TIERS.forEach(t => frame.appendChild(mk('div', 'band', bandCSS(t))));
-  for (let p = MINP; p <= maxP; p += STEP) frame.appendChild(mk('div', 'band', `top:${y(p)}px;height:1px;background:rgba(60,65,75,.09);`));
+  frame.innerHTML = fieldSVG(ZONE_W, stageH());
+  // Price ranges show as mowing stripes across the outfield
+  TIERS.forEach((t, n) => frame.appendChild(mk('div', 'band', bandCSS(t) + `background:${n % 2 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.06)'};`)));
+  for (let p = MINP; p <= maxP; p += STEP) frame.appendChild(mk('div', 'band', `top:${y(p)}px;height:1px;background:rgba(255,255,255,.13);`));
   $('colHeads').replaceChildren();
   COLS.forEach((c, n) => {
-    if (n) frame.appendChild(mk('div', '', `position:absolute;top:0;bottom:0;left:${c.x - SEP}px;width:${SEP}px;background:var(--bg);`));
+    if (n) frame.appendChild(mk('div', '', `position:absolute;top:0;bottom:0;left:${c.x - SEP}px;width:${SEP}px;background:rgba(10,30,16,.55);`));
     const head = mk('div', 'col-head', `left:${62 + c.x}px;width:${c.w}px;`);
     head.appendChild(mk('span', '', '', c.label));
     $('colHeads').appendChild(head);
@@ -402,6 +403,28 @@ function drawFrame() {
     b.addEventListener('click', e => { e.stopPropagation(); editTier(idx, e); });
     $('rail').appendChild(b);
   });
+}
+// Ballpark seen from above: home plate in the bottom-left corner, foul lines up the left edge (left field)
+// and along the bottom edge (right field), center field toward the top-right corner
+function fieldSVG(w, h) {
+  const m = Math.min(w, h), d = m * 0.30, dirt = m * 0.46, H = h;
+  const wallX = w * 0.985, wallY = h * 0.985, trackX = wallX - 22, trackY = wallY - 22;
+  const arc = (rx, ry) => `M0 ${H - ry} A${rx} ${ry} 0 0 1 ${rx} ${H}`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;inset:0;" aria-hidden="true">
+    <rect width="${w}" height="${h}" fill="#173E22"/>
+    <path d="${arc(wallX, wallY)} L0 ${H} Z" fill="#B88B52"/>
+    <path d="${arc(trackX, trackY)} L0 ${H} Z" fill="#2F6B35"/>
+    <path d="${arc(wallX, wallY)}" fill="none" stroke="#0E2A17" stroke-width="7"/>
+    <path d="${arc(dirt, dirt)} L0 ${H} Z" fill="#C9A46A"/>
+    <path d="M0 ${H} L${d * 0.86} ${H} L${d * 0.86} ${H - d * 0.86} L0 ${H - d * 0.86} Z" fill="#2F6B35"/>
+    <circle cx="${d * 0.5}" cy="${H - d * 0.5}" r="${d * 0.1}" fill="#C9A46A"/>
+    <rect x="${d * 0.5 - 9}" y="${H - d * 0.5 - 2}" width="18" height="4" fill="#fff" transform="rotate(-45 ${d * 0.5} ${H - d * 0.5})"/>
+    <circle cx="0" cy="${H}" r="${d * 0.2}" fill="#C9A46A"/>
+    <line x1="0" y1="${H}" x2="0" y2="${H - wallY}" stroke="#fff" stroke-width="5"/>
+    <line x1="0" y1="${H}" x2="${wallX}" y2="${H}" stroke="#fff" stroke-width="5"/>
+    ${[[d, H], [d, H - d], [0, H - d]].map(([x, yy]) => `<rect x="${x - 9}" y="${yy - 9}" width="18" height="18" fill="#fff" transform="rotate(45 ${x} ${yy})"/>`).join('')}
+    <path d="M0 ${H - 16} L10 ${H - 16} L16 ${H - 10} L16 ${H} L0 ${H} Z" fill="#fff"/>
+  </svg>`;
 }
 const bandCSS = t => { const lo = Math.max(t.lo, MINP - 20 / PPD); return `top:${y(Math.min(t.hi, maxP))}px;height:${Math.max(0, Math.min(t.hi, maxP) - lo) * PPD}px;background:${t.bg};`; };
 
