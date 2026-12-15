@@ -16,12 +16,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root { --navy:#1A2744; --accent:#B42318; --muted:#5B6270; --bg:#F4F6F9; }
+:root { --navy:#1A2744; --accent:#B42318; --muted:#5B6270; --bg:#1E4D2B; --field:#123620; --chalk:#F3EEDF; }
 * { box-sizing:border-box; margin:0; padding:0; }
 body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; font-size:14px; }
 .wrap { width:1440px; margin:0 auto; }
 
-.title-bar { background:var(--navy); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.title-bar { background:var(--field); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
 .title-bar h1 { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:500; color:#fff; line-height:1.1; }
 .title-bar p { font-size:12px; color:rgba(255,255,255,.72); margin-top:4px; }
 .title-bar #summary { font-size:14px; color:#fff; }
@@ -33,10 +33,10 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 .controls { display:flex; align-items:center; gap:14px; }
 .switch { display:flex; background:rgba(255,255,255,.14); border-radius:8px; padding:3px; }
 .switch button { font:600 14px 'DM Sans',sans-serif; color:#fff; background:transparent; border:0; border-radius:6px; padding:8px 20px; cursor:pointer; }
-.switch button[aria-pressed=true] { background:#fff; color:var(--navy); }
+.switch button[aria-pressed=true] { background:#fff; color:var(--field); }
 .switch button:focus-visible { outline:2px solid #8FB4FF; outline-offset:2px; }
 
-.legend { display:flex; gap:24px; align-items:center; padding:12px 24px 10px; font-size:12px; color:var(--muted); }
+.legend { display:flex; gap:24px; align-items:center; padding:12px 24px 10px; font-size:12px; color:rgba(243,238,223,.8); }
 .legend span { display:flex; align-items:center; gap:7px; }
 .legend [hidden] { display:none; }
 .seller-flag { margin-left:10px; background:#FFD45C; color:#3A2800; border-radius:3px; padding:1px 7px; font-size:12px; }
@@ -55,7 +55,7 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 .rail-band span { writing-mode:vertical-rl; transform:rotate(180deg); font:700 11px 'DM Sans',sans-serif; letter-spacing:.04em; white-space:nowrap; color:#3F4552; }
 /* Frozen while scrolling: title bar, then the glove type headings (until the chart ends) */
 .title-bar { position:sticky; top:0; z-index:400; }
-#colHeads { position:sticky; top:var(--bar-h,80px); z-index:300; height:34px; margin:0 16px; background:var(--bg); box-shadow:0 5px 6px -5px rgba(26,39,68,.35); }
+#colHeads { position:sticky; top:var(--bar-h,80px); z-index:300; height:34px; margin:0 16px; background:var(--bg); box-shadow:0 5px 6px -5px rgba(0,0,0,.45); }
 .col-head { position:absolute; top:0; height:34px; line-height:34px; background:#fff; text-align:center; font-size:13px; font-weight:700; color:#3F4552; }
 
 .brand-box { position:absolute; height:84px; border-radius:5px; overflow:hidden; cursor:pointer; user-select:none; z-index:5; background:#fff; box-shadow:0 3px 10px rgba(0,0,0,.2);
@@ -90,7 +90,7 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
 .index select:focus-visible, #customPrice:focus-visible { outline:2px solid #2563EB; outline-offset:1px; }
 .index .na { color:#A8AEBA; }
 
-.footer { padding:14px 24px 22px; font-size:11.5px; line-height:1.5; color:var(--muted); }
+.footer { padding:14px 24px 22px; font-size:12px; line-height:1.5; color:rgba(243,238,223,.8); }
 
 .tier-popover { position:fixed; z-index:2000; background:#fff; border-radius:6px; box-shadow:0 12px 36px rgba(0,0,0,.22); padding:14px 16px 12px; width:240px; }
 .tier-popover h3 { font-size:13px; margin-bottom:10px; color:var(--navy); }
@@ -112,7 +112,7 @@ body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; fo
   .title-bar #source { line-height:1.7; }
   .controls { flex-wrap:wrap; gap:8px; }
   .legend { flex-direction:column; align-items:flex-start; gap:6px; padding:10px 16px; }
-  .legend .swipe-key { display:flex !important; font-weight:600; color:var(--navy); }
+  .legend .swipe-key { display:flex !important; font-weight:600; color:var(--chalk); }
   #axis { position:sticky; left:0; z-index:250; background:var(--bg); }
   .col-head { text-align:left; }
   .col-head span { position:sticky; left:74px; padding:0 12px; }
@@ -188,7 +188,7 @@ const BRANDS = {
   'Ortiz34':   ['#5B6B2E','#3A461C'],
   'Easton':    ['#2F7C86','#1A515A'],
   'Wilson':    ['#7A4A2B','#4E2D18'],
-  'Rawlings':  ['#A3242B','#6E141A'],
+  'Rawlings':  ['#BF0D3E','#820A2B'],
 };
 const DATA = {
   walmart: [
@@ -347,10 +347,10 @@ function drawFrame() {
   zone.style.width = ZONE_W + 'px';
 
   axis.innerHTML = '';
-  axis.appendChild(mk('div', '', `position:absolute;top:${TOP}px;bottom:0;right:8px;width:1.5px;background:var(--navy);`));
+  axis.appendChild(mk('div', '', `position:absolute;top:${TOP}px;bottom:0;right:8px;width:1.5px;background:var(--chalk);`));
   for (let p = MINP; p <= maxP; p += STEP) {
-    axis.appendChild(mk('div', '', `position:absolute;right:8px;top:${y(p) - 1}px;width:10px;height:1.5px;background:var(--navy);`));
-    axis.appendChild(mk('div', '', `position:absolute;right:23px;top:${y(p)}px;transform:translateY(-50%);font:500 19px 'Cormorant Garamond',serif;color:var(--navy);`, '$' + p));
+    axis.appendChild(mk('div', '', `position:absolute;right:8px;top:${y(p) - 1}px;width:10px;height:1.5px;background:var(--chalk);`));
+    axis.appendChild(mk('div', '', `position:absolute;right:23px;top:${y(p)}px;transform:translateY(-50%);font:500 19px 'Cormorant Garamond',serif;color:var(--chalk);`, '$' + p));
   }
 
   let frame = $('frame');
