@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>Baseball Glove Price Ladder: Walmart.com vs. Amazon.com</title>
+<meta name="claude:search" content="An interactive price ladder of 27 baseball and softball gloves sold by both Walmart.com and Amazon.com, with a switch between the two stores, laid out on one price scale across youth and adult baseball and softball. Click any price to test a change, edit the price bands, or pick a brand as the base for a price index table. Brand-colored boxes on a vertical dollar axis, like a competitive pricing chart.">
+<meta name="description" content="Does Amazon.com match Walmart.com on price? Public prices for 27 baseball and softball gloves sold by both stores, on one interactive price ladder.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jeffaiken.ai/baseball-glove-price-ladder/">
+<meta property="og:title" content="Baseball Glove Price Ladder: Walmart.com vs. Amazon.com">
+<meta property="og:description" content="Does Amazon.com match Walmart.com on price? Public prices for 27 baseball and softball gloves sold by both stores, on one interactive price ladder.">
+<meta property="og:image" content="https://jeffaiken.ai/baseball-glove-price-ladder/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face { font-family:'Bangers'; src:url('bangers.woff2') format('woff2'); font-display:swap; }
+@font-face { font-family:'Oswald'; src:url('oswald-600.woff2') format('woff2'); font-weight:600; font-display:swap; }
+@font-face { font-family:'DM Sans'; src:url('dm-sans-400.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:'DM Sans'; src:url('dm-sans-500.woff2') format('woff2'); font-weight:500; font-display:swap; }
+@font-face { font-family:'DM Sans'; src:url('dm-sans-600.woff2') format('woff2'); font-weight:600; font-display:swap; }
+@font-face { font-family:'DM Sans'; src:url('dm-sans-700.woff2') format('woff2'); font-weight:700; font-display:swap; }
+:root { --navy:#1A2744; --accent:#B42318; --muted:#5B6270; --bg:#1E4D2B; --field:#123620; --chalk:#F3EEDF; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); font-family:'DM Sans',sans-serif; color:#1A1A1A; font-size:14px; }
+.wrap { width:1440px; margin:0 auto; }
+
+.title-bar { background:var(--field); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.title-bar h1 { font-family:'Oswald',sans-serif; font-size:30px; font-weight:600; letter-spacing:.01em; color:#fff; line-height:1.1; }
+.title-bar p { font-size:12px; color:rgba(255,255,255,.72); margin-top:4px; }
+.title-bar #summary { font-size:14px; color:#fff; }
+
+#stateBadge { display:flex; align-items:center; gap:8px; background:#fff; border-radius:16px; padding:6px 12px; font-size:12px; white-space:nowrap; }
+#stateBadge i { width:8px; height:8px; border-radius:50%; }
+#stateBadge button { font:600 11px 'DM Sans',sans-serif; background:#2563EB; color:#fff; border:0; border-radius:10px; padding:3px 10px; cursor:pointer; }
+
+.controls { display:flex; align-items:center; gap:14px; }
+.switch { display:flex; background:rgba(255,255,255,.14); border-radius:8px; padding:3px; }
+.switch button { font:600 14px 'DM Sans',sans-serif; color:#fff; background:transparent; border:0; border-radius:6px; padding:8px 20px; cursor:pointer; }
+.switch button[aria-pressed=true] { background:#fff; color:var(--field); }
+.switch button:focus-visible { outline:2px solid #8FB4FF; outline-offset:2px; }
+.store-pick { display:flex; flex-direction:column; align-items:center; gap:6px; }
+
+/* Comic burst under the store switch: a bat swings in, the burst pops. Clicking it flips stores. */
+.blam { position:relative; width:250px; height:92px; border:0; background:transparent; cursor:pointer; padding:0; }
+.blam[hidden] { display:none; }
+.blam svg.burst { position:absolute; inset:0; overflow:visible; animation:pop 3.2s ease-out infinite; transform-origin:50% 50%; }
+.blam svg.burst polygon { fill:#fff; stroke:#111; stroke-width:4; stroke-linejoin:miter; }
+.blam span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:400 25px/.95 'Bangers',Impact,sans-serif; letter-spacing:.05em; text-align:center; color:#BF0D3E;
+  text-shadow:2px 2px 0 #111, -1px -1px 0 #111, 1px -1px 0 #111, -1px 1px 0 #111; transform:rotate(-4deg); animation:pop 3.2s ease-out infinite; }
+.blam svg.bat { position:absolute; left:-58px; top:-8px; width:86px; height:86px; transform-origin:12% 88%; animation:swing 3.2s cubic-bezier(.5,0,.2,1) infinite; }
+.blam:focus-visible { outline:2px solid #8FB4FF; outline-offset:4px; }
+@keyframes swing { 0% { transform:rotate(-95deg); opacity:0; } 8% { opacity:1; } 16% { transform:rotate(8deg); } 22% { transform:rotate(18deg); opacity:1; } 30%,100% { transform:rotate(18deg); opacity:0; } }
+@keyframes pop { 0%,14% { transform:scale(.55); } 20% { transform:scale(1.14); } 26%,100% { transform:scale(1); } }
+.blam span { animation-name:popText; }
+@keyframes popText { 0%,14% { transform:rotate(-4deg) scale(.55); } 20% { transform:rotate(-4deg) scale(1.14); } 26%,100% { transform:rotate(-4deg) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .blam svg.burst, .blam span, .blam svg.bat { animation:none; } .blam svg.bat { display:none; } }
+
+.both { padding:14px 24px 0; font:400 32px/1.1 'Bangers',Impact,sans-serif; letter-spacing:.03em; color:var(--chalk); text-shadow:2px 2px 0 rgba(0,0,0,.45); }
+
+.legend { display:flex; gap:24px; align-items:center; padding:12px 24px 10px; font-size:12px; color:rgba(243,238,223,.8); }
+.legend span { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.legend b { color:var(--chalk); }
+.legend [hidden] { display:none; }
+.seller-flag { margin-left:10px; background:#FFD45C; color:#3A2800; border-radius:3px; padding:1px 7px; font-size:12px; }
+.sale-flag, .sale-key { background:#fff; color:#0B6B43; border:1px solid #0B6B43; border-radius:3px; font-size:10px; font-weight:700; padding:0 5px; }
+.sale-flag { position:absolute; top:4px; right:4px; font-size:8.5px; line-height:1.3; padding:0 3px; }
+.bx-price.sale span { display:flex; flex-direction:column; align-items:center; font-size:18px; line-height:.92; }
+.bx-price s { font:500 10px 'DM Sans',sans-serif; color:var(--muted); }
+
+.chart { display:flex; padding:0 16px; }
+#axis { width:62px; position:relative; flex-shrink:0; }
+#zone { position:relative; flex-shrink:0; background:#2F6B35; overflow:hidden; border-radius:4px 0 0 4px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+#rail { width:46px; position:relative; flex-shrink:0; }
+.band { position:absolute; left:0; right:0; }
+.rail-band { position:absolute; left:0; right:0; border:0; border-left:1px solid #fff; border-bottom:1px solid #fff; cursor:pointer; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.rail-band:hover { filter:brightness(.94); }
+.rail-band span { writing-mode:vertical-rl; transform:rotate(180deg); font:700 11px 'DM Sans',sans-serif; letter-spacing:.04em; white-space:nowrap; color:#4A3818; }
+/* Frozen while scrolling: title bar, then the glove type headings (until the chart ends) */
+.title-bar { position:sticky; top:0; z-index:400; }
+#colHeads { position:sticky; top:var(--bar-h,80px); z-index:300; height:34px; margin:0 16px; background:var(--bg); box-shadow:0 5px 6px -5px rgba(0,0,0,.45); }
+.col-head { position:absolute; top:0; height:34px; line-height:34px; background:#fff; text-align:center; font-size:13px; font-weight:700; color:#3F4552; }
+
+.brand-box { position:absolute; height:104px; border-radius:5px; overflow:hidden; cursor:pointer; user-select:none; z-index:5; background:#fff; box-shadow:0 3px 10px rgba(0,0,0,.2);
+  transition:transform .13s ease, top .35s ease, left .35s ease, width .35s ease; }
+.brand-box:hover, .brand-box:focus-visible { transform:scale(1.07); z-index:200; }
+.brand-box:focus-visible { outline:2px solid #2563EB; outline-offset:2px; }
+.bx-top { height:77px; padding:5px 4px 0; color:#fff; position:relative; }
+.vs { position:absolute; left:4px; bottom:4px; font:700 9px/1 'DM Sans',sans-serif; letter-spacing:.04em; padding:2px 4px; border-radius:3px; background:rgba(255,255,255,.92); color:#1A1A1A; white-space:nowrap; }
+.vs.same { background:#F3EEDF; color:#1E4D2B; }
+.vs.up { color:#8A0A2B; }
+.vs.down { color:#1E4D2B; }
+.bx-brand { font-size:10px; font-weight:700; color:#fff; white-space:nowrap; line-height:1.2; letter-spacing:.08em; text-transform:uppercase; }
+.bx-name { font-size:10.5px; max-height:36px; overflow:hidden; letter-spacing:-.02em; font-weight:700; line-height:1.12; margin-top:2px; }
+.bx-price { height:27px; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-size:20px; font-weight:600; letter-spacing:.02em; color:var(--navy); }
+.pack { outline:2px dashed #B57900; outline-offset:1px; }
+.pack .bx-price { flex-direction:column; font-size:17px; line-height:.85; }
+.pack .bx-price small { font:600 9.5px/1.1 'DM Sans',sans-serif; color:var(--muted); }
+.pack-flag, .pack-key { background:#FFD45C; color:#3A2800; font-size:10px; font-weight:700; border-radius:3px; padding:1px 5px; }
+.pack-flag { position:absolute; top:42px; right:4px; font-size:9px; line-height:1.25; padding:1px 4px; }
+.bx-price input { width:88%; font:600 17px 'Oswald',sans-serif; text-align:center; color:var(--navy); background:#EEF1F6; border:0; border-bottom:1.5px solid var(--navy); outline:0; }
+
+.index { margin:18px 16px 0; background:#E4CF9F; border-radius:4px; box-shadow:0 2px 12px rgba(0,0,0,.08); padding:14px 18px 12px; }
+.index h2 { font-size:14px; font-weight:700; color:var(--navy); }
+.index p { font-size:12px; color:#5A4626; margin:2px 0 8px; }
+.index table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; font-variant-numeric:tabular-nums; }
+.index th, .index td { padding:6px 4px; text-align:center; border-top:1px solid rgba(90,60,20,.22); }
+.index thead th { border-top:0; font-size:11.5px; font-weight:600; color:#3F4552; }
+.index th:first-child { text-align:left; width:190px; font-weight:600; }
+.index .hb { color:var(--navy); font-weight:700; background:#F3E6C6; }
+.index th small { display:block; font-size:11px; font-weight:500; color:#5A4626; }
+.index h2 { display:flex; align-items:center; gap:8px; }
+.index select, #customPrice { font:600 14px 'DM Sans',sans-serif; color:var(--navy); background:#fff; border:1px solid #AEB7C6; border-radius:5px; padding:5px 8px; }
+.index select { cursor:pointer; }
+#customPrice { width:78px; margin-left:3px; }
+#customPrice[aria-invalid=true] { border-color:var(--accent); background:#FCF2F4; }
+.index select:focus-visible, #customPrice:focus-visible { outline:2px solid #2563EB; outline-offset:1px; }
+.index .na { color:#A08A63; }
+
+.footer { padding:14px 24px 22px; font-size:12px; line-height:1.5; color:rgba(243,238,223,.8); }
+
+.tier-popover { position:fixed; z-index:2000; background:#fff; border-radius:6px; box-shadow:0 12px 36px rgba(0,0,0,.22); padding:14px 16px 12px; width:240px; }
+.tier-popover h3 { font-size:13px; margin-bottom:10px; color:var(--navy); }
+.tier-popover label { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:12px; color:var(--muted); }
+.tier-popover label b { flex:0 0 48px; font-weight:500; }
+.tier-popover input { flex:1; min-width:0; font:13px 'DM Sans',sans-serif; color:var(--navy); border:1px solid #CFD5E0; border-radius:3px; padding:5px 8px; }
+.tier-popover div { display:flex; justify-content:space-between; margin-top:12px; }
+.tier-popover button { font:600 12px 'DM Sans',sans-serif; padding:6px 12px; border-radius:3px; border:0; cursor:pointer; background:transparent; color:var(--accent); }
+.tier-popover button.save { background:var(--navy); color:#fff; }
+
+/* Phones and small tablets: the chart keeps its size and scrolls sideways; everything else fits the screen */
+.swipe-key { display:none !important; }
+@media screen and (max-width:900px) {
+  .title-bar, .both, .legend, .index, .footer { position:sticky; left:0; width:100vw; }
+  .title-bar { flex-direction:column; align-items:flex-start; gap:10px; padding:12px 16px; }
+  .title-bar { top:calc(0px - var(--bar-h,80px)); }   /* on a phone only the column headings stay pinned */
+  #colHeads { top:0; }
+  .title-bar h1 { font-size:24px; }
+  .title-bar #source { line-height:1.7; }
+  .controls { flex-wrap:wrap; gap:8px; }
+  .both { font-size:24px; padding:12px 16px 0; }
+  .legend { flex-direction:column; align-items:flex-start; gap:6px; padding:10px 16px; }
+  .legend .swipe-key { display:flex !important; font-weight:600; color:var(--chalk); }
+  #axis { position:sticky; left:0; z-index:250; background:var(--bg); }
+  .col-head { text-align:left; }
+  .col-head span { position:sticky; left:74px; padding:0 12px; }
+  .index { margin-left:0; border-radius:0; padding:14px 16px; }
+  .index h2 { flex-wrap:wrap; }
+  .index select, #customPrice, .tier-popover input { font-size:16px; }
+  .index-scroll { overflow-x:auto; }
+  .index table { width:760px; }
+  .footer { padding:14px 16px 22px; }
+}
+
+@page { size:1440px 2000px; margin:0; }
+@media print {
+  .title-bar, #colHeads { position:relative; top:0; }
+  #colHeads { box-shadow:none; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .brand-box, #zone, .index { box-shadow:none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title-bar">
+    <div>
+      <h1 id="heading"></h1>
+      <p id="summary"></p>
+      <p id="source"></p>
+    </div>
+    <div class="controls">
+      <div id="stateBadge" role="status"></div>
+      <div class="store-pick">
+        <div class="switch" role="group" aria-label="Store">
+          <button data-r="walmart" aria-pressed="true">Walmart.com</button>
+          <button data-r="amazon" aria-pressed="false">Amazon.com</button>
+        </div>
+        <button class="blam" id="blam" aria-label="Switch to the other store">
+          <svg class="burst" viewBox="-6 -4 250 92" aria-hidden="true"><polygon points="238,42 203,48 231,60 186,60 194,73 157,68 147,83 120,71 94,81 83,68 43,75 54,60 14,59 37,48 -3,42 37,36 14,25 54,24 43,9 83,16 94,3 120,13 147,1 157,16 194,11 186,24 231,24 203,36"/></svg>
+          <svg class="bat" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-45 50 50)"><rect x="46" y="62" width="8" height="34" rx="3" fill="#7A4A2B" stroke="#111" stroke-width="2.5"/><rect x="43" y="93" width="14" height="5" rx="2" fill="#5C3720" stroke="#111" stroke-width="2.5"/><path d="M46 64 C44 40 40 22 41 6 Q50 -2 59 6 C60 22 56 40 54 64 Z" fill="#D9A86C" stroke="#111" stroke-width="2.5"/></g></svg>
+          <span>CLICK HERE!<br>SWITCH STORES!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <p class="both">Every glove on this page is sold at both Walmart.com and Amazon.com.</p>
+  <div class="legend">
+    <span><b>How to read it:</b> each box is one glove at the store you're viewing, placed at its price. Higher up costs more. The tag on each box shows the other store's price. Click any price to test a change, or a price range on the right to edit it.</span>
+    <span class="swipe-key">Swipe sideways to see every type.</span>
+  </div>
+  <div>
+    <div id="colHeads"></div>
+    <div class="chart"><div id="axis"></div><div id="zone"></div><div id="rail"></div></div>
+  </div>
+  <div class="index">
+    <h2><label for="baseSel">Price index vs.</label> <select id="baseSel"></select>
+      <span id="customWrap" hidden>$<input id="customPrice" inputmode="decimal" aria-label="Price to compare against" value="40.00"></span></h2>
+    <p id="indexNote" role="status"></p>
+    <div class="index-scroll"><table id="indexTable"></table></div>
+  </div>
+  <div class="footer" id="footer"></div>
+</div>
+
+<script>
+// ── SOURCE ── prices were collected in December 2026 (Walmart.com 12/14, Amazon.com 12/15)
+let OBSERVED_DATE = 'December 2026';
+const SCOPE = a => `Shows only the ${a.length} gloves and mitts found at both Walmart.com and Amazon.com in the same size. `;
+const COMMON = 'Gloves are grouped by the age group the store listing names. Three listings named none, so they are grouped by size: the Franklin Fastpitch Pro 12\" with the youth fastpitch gloves of the same size, the Franklin Field Master 31.5\" catcher\'s mitt as youth, and the Field Master 12.5\" first base mitt as adult, like the Field Master 12.5\" glove. Catcher\'s and first base mitts are grouped with baseball. One size per glove is shown, the one closest to the usual size for its type. It is shown in right-hand throw where the store sold that size and left-hand throw otherwise, in one color. Other sizes, colors and throwing hands of the same glove can be priced differently. Prices are per glove. Prices can change and vary by location. Product names are trademarks of their respective owners.';
+const RETAILERS = {
+  walmart: {
+    site: 'Walmart.com', date: 'December 2026',
+    note: a => `Public-facing prices observed on Walmart.com in ${OBSERVED_DATE}, from the first page of results for seven Walmart.com searches with the store set to Secaucus, NJ. ` + SCOPE(a) + 'All were listed as sold by Walmart.com; third-party marketplace sellers are not included. The search results did not include crossed-out prices, so any sale prices are not marked. ' + COMMON,
+  },
+  amazon: {
+    site: 'Amazon.com', date: 'December 2026',
+    note: a => `Public-facing prices observed on Amazon.com in ${OBSERVED_DATE} from product pages, with the delivery address set to ZIP codes in Hudson County, NJ. ` + SCOPE(a) + 'Prices are for gloves sold by Amazon.com; third-party sellers are not included. The seller was not captured for two gloves, the Wilson A700 and A440, so those two prices may be from another seller. Crossed-out list prices shown by Amazon.com are not marked. ' + COMMON,
+  },
+};
+
+// ── DATA ── fields: type, brand, name, price, units in pack, crossed-out Was price for sale items
+const BRANDS = {
+  'Franklin':  ['#2E5E9E','#173A6B'],
+  'Ortiz34':   ['#5B6B2E','#3A461C'],
+  'Easton':    ['#2F7C86','#1A515A'],
+  'Wilson':    ['#7A4A2B','#4E2D18'],
+  'Rawlings':  ['#BF0D3E','#820A2B'],
+};
+const DATA = {
+  walmart: [
+    ["youth", "Franklin", "Shok Sorb Teeball 10.5\"", 11.98, 1],
+    ["youth", "Franklin", "Air Tech Teeball 8.5\"", 16.99, 1],
+    ["youth", "Rawlings", "Players Series Youth 10\"", 17.98, 1],
+    ["youth", "Ortiz34", "Graffiti T-Ball 9\"", 18.06, 1],
+    ["youth", "Wilson", "A200 EZ Catch T-Ball 10\"", 21.2, 1],
+    ["youth", "Franklin", "RTP Pro 10\"", 34.73, 1],
+    ["ysoft", "Easton", "Ghost Flex Youth Fastpitch 12\"", 42.49, 1],
+    ["youth", "Rawlings", "Flex Palm Youth 11\"", 44.99, 1],
+    ["youth", "Rawlings", "Sure Catch Youth 11.5\"", 49.95, 1],
+    ["youth", "Rawlings", "Select Pro Lite 10.5\"", 58.39, 1],
+    ["youth", "Wilson", "A450 Youth 12\"", 59.94, 1],
+    ["adult", "Franklin", "Field Master 12.5\"", 18.31, 1],
+    ["adult", "Wilson", "A700 Outfield 12.5\"", 38.75, 1],
+    ["adult", "Rawlings", "Renegade Infield 12\"", 46.65, 1],
+    ["adult", "Rawlings", "Player Preferred 13\"", 52.52, 1],
+    ["adult", "Rawlings", "Sandlot Outfield 12.75\"", 55.2, 1],
+    ["ysoft", "Franklin", "Fastpitch Pro 12\"", 29.73, 1],
+    ["asoft", "Wilson", "A360 Slowpitch 13\"", 42.92, 1],
+    ["asoft", "Rawlings", "RSB Slowpitch 13\"", 44.97, 1],
+    ["ysoft", "Wilson", "A440 Flash Fastpitch 12\"", 45.49, 1],
+    ["ysoft", "Rawlings", "Sure Catch Softball 11.5\"", 49.99, 1],
+    ["asoft", "Rawlings", "Player Preferred Slowpitch 14\"", 59.95, 1],
+    ["ysoft", "Wilson", "A500 Siren Fastpitch 11.75\"", 76.45, 1],
+    ["youth", "Franklin", "Field Master Catcher's Mitt 31.5\"", 24, 1],
+    ["adult", "Franklin", "Field Master First Base Mitt 12.5\"", 29.99, 1],
+    ["youth", "Rawlings", "Renegade Catcher's Mitt 32.5\"", 44.56, 1],
+    ["adult", "Rawlings", "Player Preferred First Base Mitt 12.5\"", 53.78, 1]
+  ],
+  amazon: [
+    ["youth", "Franklin", "Shok Sorb Teeball 10.5\"", 19.88, 1],
+    ["youth", "Franklin", "Air Tech Teeball 8.5\"", 16.99, 1],
+    ["youth", "Rawlings", "Players Series Youth 10\"", 19.95, 1],
+    ["youth", "Ortiz34", "Graffiti T-Ball 9\"", 18.06, 1],
+    ["youth", "Wilson", "A200 EZ Catch T-Ball 10\"", 32.81, 1],
+    ["youth", "Franklin", "RTP Pro 10\"", 44.99, 1],
+    ["ysoft", "Easton", "Ghost Flex Youth Fastpitch 12\"", 49.99, 1],
+    ["youth", "Rawlings", "Flex Palm Youth 11\"", 44.99, 1],
+    ["youth", "Rawlings", "Sure Catch Youth 11.5\"", 42.39, 1],
+    ["youth", "Rawlings", "Select Pro Lite 10.5\"", 58.39, 1],
+    ["youth", "Wilson", "A450 Youth 12\"", 52.99, 1],
+    ["adult", "Franklin", "Field Master 12.5\"", 18.31, 1],
+    ["adult", "Wilson", "A700 Outfield 12.5\"", 38.75, 1],
+    ["adult", "Rawlings", "Renegade Infield 12\"", 39.7, 1],
+    ["adult", "Rawlings", "Player Preferred 13\"", 52.52, 1],
+    ["adult", "Rawlings", "Sandlot Outfield 12.75\"", 55.2, 1],
+    ["ysoft", "Franklin", "Fastpitch Pro 12\"", 27.69, 1],
+    ["asoft", "Wilson", "A360 Slowpitch 13\"", 45.0, 1],
+    ["asoft", "Rawlings", "RSB Slowpitch 13\"", 49.99, 1],
+    ["ysoft", "Wilson", "A440 Flash Fastpitch 12\"", 45.49, 1],
+    ["ysoft", "Rawlings", "Sure Catch Softball 11.5\"", 49.99, 1],
+    ["asoft", "Rawlings", "Player Preferred Slowpitch 14\"", 53.96, 1],
+    ["ysoft", "Wilson", "A500 Siren Fastpitch 11.75\"", 76.45, 1],
+    ["youth", "Franklin", "Field Master Catcher's Mitt 31.5\"", 24.0, 1],
+    ["adult", "Franklin", "Field Master First Base Mitt 12.5\"", 24.98, 1],
+    ["youth", "Rawlings", "Renegade Catcher's Mitt 32.5\"", 46.45, 1],
+    ["adult", "Rawlings", "Player Preferred First Base Mitt 12.5\"", 65.02, 1]
+  ],
+};
+for (const r in DATA) DATA[r] = DATA[r].map(([form, brand, name, price, pack, was = 0]) => ({ form, brand, name, price, pack, was, base: price, lane: 0, el: null }));
+const itemKey = i => i.form + '|' + i.brand + '|' + i.name;
+const atAmazon = new Map(DATA.amazon.map(i => [itemKey(i), i.base]));
+const pairs = DATA.walmart.map(i => [i.base, atAmazon.get(itemKey(i))]);
+const samePrice = pairs.filter(([w, a]) => w === a).length;
+const sum = L => L.reduce((t, i) => t + i.base, 0);
+const pctDiff = ((sum(DATA.amazon) / sum(DATA.walmart) - 1) * 100).toFixed(1);
+const amzHigher = pairs.filter(([w, a]) => a > w).length, amzLower = pairs.filter(([w, a]) => a < w).length;
+let retailer = 'walmart';
+let ITEMS = DATA[retailer];
+
+const DEFAULT_TIERS = [   // labels are written from the prices; hi: Infinity means no upper limit
+  { lo:0,  hi:20,       bg:'#EFE3C8' },
+  { lo:20, hi:35,       bg:'#E3D2AE' },
+  { lo:35, hi:55,       bg:'#D6C196' },
+  { lo:55, hi:Infinity, bg:'#C9AF7F' },
+];
+const tierName = t => t.hi === Infinity ? `${money(t.lo)} and up` : t.lo === 0 ? `Under ${money(t.hi)}` : `${money(t.lo)} to ${money(t.hi)}`;
+let TIERS = DEFAULT_TIERS.map(t => ({ ...t }));
+
+// ── LAYOUT ── dollars-to-pixels is constant, so the chart grows taller if a price goes above the axis
+const MINP = 10, PPD = 15, TOP = 44, ZONE_W = 1296, SEP = 16, BOX_H = 104, GAP = 4, PRICE_CAP = 200, STEP = 5;
+const COLS = [
+  { key:'youth', label:'Youth & T-Ball Baseball' },
+  { key:'adult', label:'Adult Baseball' },
+  { key:'ysoft', label:'Youth Softball' },
+  { key:'asoft', label:'Adult Softball' },
+];
+// Each type gets as many lanes as its observed prices need; lanes share the fixed width evenly
+function sizeColumns() {
+  // Lanes per type are the most either store needs, so the layout holds still when switching
+  const shown = ITEMS;
+  COLS.forEach(c => { c.lanes = 1; });
+  Object.values(DATA).forEach(list => {
+    ITEMS = list;
+    COLS.forEach(c => { packColumn(c.key); c.lanes = Math.max(c.lanes, ...inCol(c.key).map(i => i.lane + 1)); });
+  });
+  ITEMS = shown;
+  const slot = (ZONE_W - SEP * (COLS.length - 1)) / COLS.reduce((n, c) => n + c.lanes, 0);
+  let x = 0;
+  COLS.forEach(c => { c.x = x; c.w = c.lanes * slot; x += c.w + SEP; });
+}
+let maxP = 80;
+const stageH = () => TOP + (maxP - MINP) * PPD + 20;
+const y = p => TOP + (maxP - p) * PPD;
+const $ = id => document.getElementById(id);
+const money = p => '$' + p.toFixed(2);
+const inCol = k => ITEMS.filter(i => i.form === k);
+
+function mk(tag, cls, css, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (css) el.style.cssText = css;
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+// Boxes whose prices are far enough apart share a lane; close prices sit side by side
+const clash = (a, b) => Math.abs(a.price - b.price) * PPD < BOX_H + GAP;
+function packColumn(key) {
+  const placed = [];
+  inCol(key).sort((a, b) => a.price - b.price).forEach(i => {
+    i.lane = 0;
+    while (placed.some(p => p.lane === i.lane && clash(p, i))) i.lane++;
+    placed.push(i);
+  });
+}
+function placeEdited(item) {
+  const col = COLS.find(c => c.key === item.form);
+  const others = inCol(item.form).filter(i => i !== item);
+  const free = l => !others.some(o => o.lane === l && clash(o, item));
+  if (free(item.lane)) return;
+  for (let l = 0; l < col.lanes; l++) if (free(l)) { item.lane = l; return; }
+  packColumn(item.form);
+}
+function positionBoxes() {
+  COLS.forEach(c => {
+    const items = inCol(c.key);
+    const slot = c.w / Math.max(c.lanes, ...items.map(i => i.lane + 1));
+    items.forEach(i => {
+      i.el.style.width = (slot - 5) + 'px';
+      i.el.style.left = (c.x + i.lane * slot + 2.5) + 'px';
+      i.el.style.top = (y(i.price) - BOX_H / 2) + 'px';
+    });
+  });
+}
+
+// ── DRAW ──
+function drawFrame() {
+  // One axis for both stores, so switching never changes the scale; it tops out at the next $5 above the highest price
+  maxP = Math.max(80, Math.ceil((Math.max(...Object.values(DATA).flat().map(i => i.price)) + 3) / STEP) * STEP);
+  const h = stageH() + 'px';
+  const axis = $('axis'), zone = $('zone');
+  axis.style.height = zone.style.height = $('rail').style.height = h;
+  zone.style.width = ZONE_W + 'px';
+
+  axis.innerHTML = '';
+  axis.appendChild(mk('div', '', `position:absolute;top:${TOP}px;bottom:0;right:8px;width:1.5px;background:var(--chalk);`));
+  for (let p = MINP; p <= maxP; p += STEP) {
+    axis.appendChild(mk('div', '', `position:absolute;right:8px;top:${y(p) - 1}px;width:10px;height:1.5px;background:var(--chalk);`));
+    axis.appendChild(mk('div', '', `position:absolute;right:23px;top:${y(p)}px;transform:translateY(-50%);font:600 17px 'Oswald',sans-serif;color:var(--chalk);`, '$' + p));
+  }
+
+  let frame = $('frame');
+  if (!frame) { frame = mk('div', '', 'position:absolute;inset:0;'); frame.id = 'frame'; zone.prepend(frame); }
+  frame.innerHTML = fieldSVG(ZONE_W, stageH());
+  // Price ranges show as mowing stripes across the outfield
+  TIERS.forEach((t, n) => frame.appendChild(mk('div', 'band', bandCSS(t) + `background:${n % 2 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.06)'};`)));
+  for (let p = MINP; p <= maxP; p += STEP) frame.appendChild(mk('div', 'band', `top:${y(p)}px;height:1px;background:rgba(255,255,255,.13);`));
+  $('colHeads').replaceChildren();
+  COLS.forEach((c, n) => {
+    if (n) frame.appendChild(mk('div', '', `position:absolute;top:0;bottom:0;left:${c.x - SEP}px;width:${SEP}px;background:rgba(10,30,16,.55);`));
+    const head = mk('div', 'col-head', `left:${62 + c.x}px;width:${c.w}px;`);
+    head.appendChild(mk('span', '', '', c.label));
+    $('colHeads').appendChild(head);
+  });
+
+  $('rail').innerHTML = '';
+  TIERS.forEach((t, idx) => {
+    const b = mk('button', 'rail-band', bandCSS(t));
+    b.title = `${tierName(t)}. Click to edit.`;
+    b.appendChild(mk('span', '', '', tierName(t)));
+    b.addEventListener('click', e => { e.stopPropagation(); editTier(idx, e); });
+    $('rail').appendChild(b);
+  });
+}
+// Ballpark seen from above: home plate in the bottom-left corner, foul lines up the left edge (left field)
+// and along the bottom edge (right field), center field toward the top-right corner
+function fieldSVG(w, h) {
+  const m = Math.min(w, h), d = m * 0.30, dirt = m * 0.46, H = h;
+  const wallX = w * 0.985, wallY = h * 0.985, trackX = wallX - 22, trackY = wallY - 22;
+  const arc = (rx, ry) => `M0 ${H - ry} A${rx} ${ry} 0 0 1 ${rx} ${H}`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;inset:0;" aria-hidden="true">
+    <rect width="${w}" height="${h}" fill="#173E22"/>
+    <path d="${arc(wallX, wallY)} L0 ${H} Z" fill="#B88B52"/>
+    <path d="${arc(trackX, trackY)} L0 ${H} Z" fill="#2F6B35"/>
+    <path d="${arc(wallX, wallY)}" fill="none" stroke="#0E2A17" stroke-width="7"/>
+    <path d="${arc(dirt, dirt)} L0 ${H} Z" fill="#C9A46A"/>
+    <path d="M0 ${H} L${d * 0.86} ${H} L${d * 0.86} ${H - d * 0.86} L0 ${H - d * 0.86} Z" fill="#2F6B35"/>
+    <circle cx="${d * 0.5}" cy="${H - d * 0.5}" r="${d * 0.1}" fill="#C9A46A"/>
+    <rect x="${d * 0.5 - 9}" y="${H - d * 0.5 - 2}" width="18" height="4" fill="#fff" transform="rotate(-45 ${d * 0.5} ${H - d * 0.5})"/>
+    <circle cx="0" cy="${H}" r="${d * 0.2}" fill="#C9A46A"/>
+    <line x1="0" y1="${H}" x2="0" y2="${H - wallY}" stroke="#fff" stroke-width="5"/>
+    <line x1="0" y1="${H}" x2="${wallX}" y2="${H}" stroke="#fff" stroke-width="5"/>
+    ${[[d, H], [d, H - d], [0, H - d]].map(([x, yy]) => `<rect x="${x - 9}" y="${yy - 9}" width="18" height="18" fill="#fff" transform="rotate(45 ${x} ${yy})"/>`).join('')}
+    <path d="M0 ${H - 16} L10 ${H - 16} L16 ${H - 10} L16 ${H} L0 ${H} Z" fill="#fff"/>
+  </svg>`;
+}
+const bandCSS = t => { const lo = Math.max(t.lo, MINP - 20 / PPD); return `top:${y(Math.min(t.hi, maxP))}px;height:${Math.max(0, Math.min(t.hi, maxP) - lo) * PPD}px;background:${t.bg};`; };
+
+function buildBoxes() {
+  $('zone').querySelectorAll('.brand-box').forEach(b => b.remove());
+  ITEMS.forEach(i => {
+    const [c1, c2] = BRANDS[i.brand];
+    const el = i.el = mk('div', 'brand-box' + (i.pack > 1 ? ' pack' : ''));
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    const top = mk('div', 'bx-top', `background:linear-gradient(158deg,${c1},${c2});`);
+    top.append(mk('div', 'bx-brand', '', i.brand), mk('div', 'bx-name', '', i.name));
+    top.appendChild(mk('div', 'vs'));
+    if (i.pack > 1) top.appendChild(mk('div', 'pack-flag', '', i.pack + '-PACK'));
+    if (i.was) top.appendChild(mk('div', 'sale-flag', '', 'SALE'));
+    el.append(top, mk('div', 'bx-price'));
+    el.addEventListener('click', () => editPrice(i));
+    el.addEventListener('keydown', e => { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); editPrice(i); } });
+    $('zone').appendChild(el);
+    showPrice(i);
+  });
+}
+function showPrice(i) {
+  const strip = i.el.lastChild;
+  const onSale = i.was && i.price === i.base;   // a tested price is no longer the observed sale price
+  const now = mk('span', '', '', money(i.price));
+  if (onSale) now.appendChild(mk('s', '', '', money(i.was)));
+  strip.replaceChildren(now);
+  strip.classList.toggle('sale', !!onSale);
+  const flag = i.el.querySelector('.sale-flag');
+  if (flag) flag.hidden = !onSale;
+  if (i.pack > 1) strip.appendChild(mk('small', '', '', money(i.price / i.pack) + ' each'));
+  // Tag: the other store's observed price for the same glove
+  const other = retailer === 'walmart' ? 'amazon' : 'walmart', oName = other === 'walmart' ? 'WALMART' : 'AMAZON';
+  const op = (DATA[other].find(o => itemKey(o) === itemKey(i)) || {}).base, tag = i.el.querySelector('.vs');
+  const gap = op == null ? null : Math.round((op - i.price) * 100) / 100;
+  tag.className = 'vs' + (gap === 0 ? ' same' : gap > 0 ? ' up' : ' down');
+  tag.textContent = gap === 0 ? 'SAME AT BOTH' : `${oName} ${money(op)}`;
+  i.el.title = `${i.brand} ${i.name}${i.pack > 1 ? ` (${i.pack}-pack, ${money(i.price / i.pack)} each)` : ''}, ${money(i.price)}${onSale ? `, sale price, crossed-out price ${money(i.was)}` : ''}. ${gap === 0 ? ` Same price at ${RETAILERS[other].site}.` : op != null ? ` ${money(op)} at ${RETAILERS[other].site}.` : ''} Click to change the price.`;
+  i.el.setAttribute('aria-label', i.el.title);
+}
+
+function editPrice(i) {
+  const strip = i.el.lastChild;
+  if (strip.querySelector('input')) return;
+  const inp = mk('input');
+  inp.value = i.price.toFixed(2);
+  inp.setAttribute('aria-label', 'New price');
+  strip.replaceChildren(inp);
+  inp.focus(); inp.select();
+  let done = false;
+  const finish = save => {
+    if (done) return; done = true;
+    const v = Math.round(parseFloat(inp.value.replace(/[$,\s]/g, '')) * 100) / 100;
+    if (save && v > 0 && v <= PRICE_CAP && v !== i.price) { i.price = v; placeEdited(i); }
+    showPrice(i);
+    refresh();
+  };
+  inp.addEventListener('blur', () => finish(true));
+  inp.addEventListener('click', e => e.stopPropagation());
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') finish(true);
+    if (e.key === 'Escape') finish(false);
+  });
+}
+
+// Index base: 'all' (average of every single item in the form), a brand (its average single price in each form) or 'custom' (one keyed-in price for every form)
+let indexBase = 'all';
+const avgPrice = (form, brand) => {
+  const ps = inCol(form).filter(i => (brand === 'all' || i.brand === brand) && i.pack === 1).map(i => i.price);
+  return ps.length ? ps.reduce((a, p) => a + p, 0) / ps.length : null;
+};
+function customPrice() {
+  const s = $('customPrice').value.replace(/[$,\s]/g, ''), v = Number(s);
+  return s && v > 0 && v <= PRICE_CAP ? v : null;
+}
+function drawIndex() {
+  const custom = indexBase === 'custom', keyed = customPrice();
+  const names = Object.keys(BRANDS).filter(b => ITEMS.some(i => i.brand === b));
+  const site = RETAILERS[retailer].site;
+  $('customWrap').hidden = !custom;
+  $('customPrice').setAttribute('aria-invalid', custom && keyed === null);
+  $('indexNote').textContent = custom
+    ? (keyed === null ? `Enter a price between $0.01 and ${money(PRICE_CAP)}.` : `100 = ${money(keyed)} in every type.`) + ' Brands with several gloves of a type use their average price.'
+    : indexBase === 'all' ? `100 = average price of all gloves of the same type at ${site}. Brands with several gloves of a type use their average price.`
+    : `100 = ${indexBase} price in the same type at ${site}. Brands with several gloves of a type use their average price.`;
+
+  const cls = b => b === indexBase ? 'hb' : '';
+  const row = (tag, cells) => { const tr = mk('tr'); cells.forEach(([txt, c], n) => tr.appendChild(mk(n ? tag : 'th', c, '', txt))); return tr; };
+  const head = mk('thead'), body = mk('tbody');
+  head.appendChild(row('th', [['Type'], ...names.map(b => [b, cls(b)])]));
+  COLS.forEach(c => {
+    const base = custom ? keyed : avgPrice(c.key, indexBase);
+    const tr = row('td', [[c.label], ...names.map(b => {
+      const p = avgPrice(c.key, b);
+      return p === null || base === null ? ['–', 'na'] : [Math.round(p / base * 100), cls(b)];
+    })]);
+    tr.firstChild.appendChild(mk('small', '', '', base === null ? (custom ? 'No price entered' : `No ${indexBase} item`) : `100 = ${money(base)}`));
+    body.appendChild(tr);
+  });
+  $('indexTable').replaceChildren(head, body);
+}
+$('baseSel').add(new Option('Average of all items', 'all'));
+Object.keys(BRANDS).sort((a, b) => a.localeCompare(b)).forEach(b => $('baseSel').add(new Option(b, b)));
+$('baseSel').add(new Option('Enter a price…', 'custom'));
+$('baseSel').value = indexBase;
+$('baseSel').addEventListener('change', e => {
+  indexBase = e.target.value;
+  drawIndex();
+  if (indexBase === 'custom') { $('customPrice').focus(); $('customPrice').select(); }
+});
+$('customPrice').addEventListener('input', drawIndex);
+
+function drawBadge() {
+  let n = ITEMS.filter(i => i.price !== i.base).length;
+  n += JSON.stringify(TIERS) === JSON.stringify(DEFAULT_TIERS) ? 0 : 1;
+  const b = $('stateBadge');
+  const dot = mk('i', '', `background:${n ? '#2563EB' : '#10B981'};`);
+  b.replaceChildren(dot, mk('span', '', '', n ? `Scenario: ${n} change${n > 1 ? 's' : ''} from observed prices` : `Public-facing observed prices, ${OBSERVED_DATE}`));
+  if (n) { const r = mk('button', '', '', 'Reset'); r.id = 'resetBtn'; r.addEventListener('click', reset); b.appendChild(r); }
+}
+function reset() {
+  ITEMS.forEach(i => { i.price = i.base; showPrice(i); });
+  TIERS = DEFAULT_TIERS.map(t => ({ ...t }));
+  COLS.forEach(c => packColumn(c.key));
+  refresh();
+}
+function refresh() { drawFrame(); positionBoxes(); drawIndex(); drawBadge(); }
+
+// ── TIER EDITOR ──
+let pop = null;
+const closePop = () => { if (pop) pop.remove(); pop = null; };
+function editTier(idx, evt) {
+  closePop();
+  const t = TIERS[idx];
+  pop = mk('div', 'tier-popover');
+  pop.innerHTML = `<h3>Edit price range</h3>
+    <label><b>From $</b><input class="lo" type="number" step="0.01" min="0"></label>
+    <label><b>To $</b><input class="hi" type="number" step="0.01" min="0" placeholder="No limit"></label>
+    <div><button class="del">Delete</button><button class="save">Save</button></div>`;
+  const q = s => pop.querySelector(s);
+  q('.lo').value = t.lo; q('.hi').value = t.hi === Infinity ? '' : t.hi;
+  pop.style.left = Math.min(evt.clientX, innerWidth - 260) + 'px';
+  pop.style.top = Math.max(8, Math.min(evt.clientY, innerHeight - 220)) + 'px';
+  pop.addEventListener('click', e => e.stopPropagation());
+  q('.save').addEventListener('click', () => {
+    const lo = parseFloat(q('.lo').value), hi = q('.hi').value === '' ? Infinity : parseFloat(q('.hi').value);
+    if (lo >= 0 && hi > lo) { TIERS[idx] = { ...t, lo, hi }; refresh(); }
+    closePop();
+  });
+  q('.del').addEventListener('click', () => { TIERS.splice(idx, 1); refresh(); closePop(); });
+  document.body.appendChild(pop);
+  q('.lo').focus();
+}
+document.addEventListener('click', closePop);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+
+// ── RETAILER SWITCH ──
+function show(r) {
+  closePop();
+  if (document.activeElement && document.activeElement.matches('.bx-price input')) document.activeElement.blur();   // save an open edit first
+  retailer = r;
+  ITEMS = DATA[r];
+  const { site, note, flag, date } = RETAILERS[r];
+  OBSERVED_DATE = date;
+  $('heading').textContent = 'Baseball Glove Price Ladder: Walmart.com vs. Amazon.com';
+  const ps = ITEMS.map(i => i.base);
+  $('summary').textContent = `${samePrice} of the ${ITEMS.length} gloves cost the same on both websites. The other ${ITEMS.length - samePrice} were mixed: Amazon.com was higher on ${amzHigher} and Walmart.com was higher on ${amzLower}. Overall, Walmart.com was about ${Math.round(pctDiff)}% cheaper in this limited sample from one area of New Jersey.`;
+  document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
+  $('source').textContent = `Public-facing prices observed on ${site} in ${OBSERVED_DATE}`;
+  if (flag) $('source').append(mk('b', 'seller-flag', '', flag));
+  $('footer').textContent = note(ITEMS);
+  // Size columns from observed prices, then lay out any edited ones
+  const now = ITEMS.map(i => i.price);
+  ITEMS.forEach(i => { i.price = i.base; });
+  sizeColumns();
+  ITEMS.forEach((i, n) => { i.price = now[n]; });
+  COLS.forEach(c => packColumn(c.key));
+  buildBoxes();
+  refresh();
+}
+
+const setBar = () => document.documentElement.style.setProperty('--bar-h', document.querySelector('.title-bar').offsetHeight + 'px');
+addEventListener('resize', setBar);
+new ResizeObserver(setBar).observe(document.querySelector('.title-bar'));   // its height changes between stores on a phone
+document.fonts.ready.then(setBar);
+
+document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => show(b.dataset.r)));
+$('blam').addEventListener('click', () => show(retailer === 'walmart' ? 'amazon' : 'walmart'));
+
+// ── INIT ──
+show('walmart');
+</script>
+</body>
+</html>
