@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Decoder: What a Stacked Deal Really Costs</title>
+<meta name="description" content="Stack a sale, coupons, store rewards and rebates, and see what you really pay per item, step by step.">
+<meta property="og:title" content="Deal Decoder: What a Stacked Deal Really Costs">
+<meta property="og:description" content="Stack a sale, coupons, store rewards and rebates, and see what you really pay per item, step by step.">
+<meta property="og:url" content="https://jeffaiken.ai/deal-decoder/">
+<meta property="og:type" content="website">
+<style>
+@font-face { font-family:'Anton'; src:url('anton.woff2') format('woff2'); font-display:swap; }
+@font-face { font-family:'Atkinson Hyperlegible'; src:url('atkinson-400.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:'Atkinson Hyperlegible'; src:url('atkinson-700.woff2') format('woff2'); font-weight:700; font-display:swap; }
+:root {
+  --navy:#0F1D3A; --navy-mid:#1B2C52; --gold:#D4A22C; --brass:#8A5F00; --cream:#F4EFE6;
+  --ink:#0F1D3A; --muted:#4A5570; --rule:rgba(15,29,58,.16); --green:#2E7D4F; --red:#B42318;
+  --sans:'Atkinson Hyperlegible', system-ui, sans-serif; --display:'Anton', Impact, 'Arial Narrow', sans-serif;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--cream); color:var(--ink); font:400 14px/1.45 var(--sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--brass); }
+header { background:var(--navy); color:#fff; padding:18px 24px 16px; }
+.hwrap { max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; }
+h1 { font:400 40px/1 var(--display); letter-spacing:.01em; text-transform:uppercase; }
+h1 span { color:var(--gold); }
+.sub { color:rgba(255,255,255,.8); font-size:15px; margin-top:6px; }
+.home { color:var(--gold); font-weight:700; font-size:13px; text-decoration:none; letter-spacing:.08em; text-transform:uppercase; }
+main { max-width:1180px; margin:0 auto; padding:16px 24px 28px; }
+.presets { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+.presets b { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-right:4px; }
+.chip { font:700 13px var(--sans); color:var(--navy); background:#fff; border:1.5px solid var(--navy); border-radius:999px; padding:6px 14px; cursor:pointer; }
+.chip:hover, .chip.on { background:var(--navy); color:#fff; }
+.grid { display:grid; grid-template-columns:400px 1fr; gap:16px; align-items:start; }
+.card { background:#fff; border:1px solid var(--rule); border-radius:8px; padding:14px 16px; }
+.card h2 { font:400 18px/1 var(--display); letter-spacing:.03em; text-transform:uppercase; color:var(--navy); margin:2px 0 10px; display:flex; align-items:center; gap:8px; }
+.card h2 i { font-style:normal; display:inline-flex; width:22px; height:22px; border-radius:50%; background:var(--gold); color:var(--navy); font:700 13px var(--sans); align-items:center; justify-content:center; }
+.card + .card { margin-top:12px; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.row.one { grid-template-columns:1fr; }
+.row.three { grid-template-columns:1fr 1fr 1fr; }
+label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:3px; }
+input[type=number], input[type=text], select { width:100%; font:400 14px var(--sans); color:var(--ink); border:1px solid rgba(15,29,58,.3); border-radius:6px; padding:7px 9px; background:#fff; }
+input:focus, select:focus { outline:2px solid var(--gold); outline-offset:0; border-color:var(--navy); }
+.money { position:relative; }
+.money::before { content:'$'; position:absolute; left:9px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px; }
+.money input { padding-left:20px; }
+.check { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:400; color:var(--ink); margin:2px 0 10px; }
+.check input { width:16px; height:16px; accent-color:var(--navy); }
+.hint { font-size:12px; color:var(--muted); margin:-4px 0 10px; }
+.hide { display:none !important; }
+input[type=range] { width:100%; accent-color:var(--navy); }
+.rangeval { font-weight:700; color:var(--navy); }
+
+.result { background:var(--navy); color:#fff; border-radius:8px; padding:16px 18px; }
+.result .line { font:400 30px/1.12 var(--display); letter-spacing:.01em; text-transform:uppercase; }
+.result .line em { font-style:normal; color:var(--gold); }
+.result .final { margin-top:8px; font-size:16px; color:rgba(255,255,255,.88); }
+.result .final b { color:#fff; }
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; }
+.tile { background:#fff; border:1px solid var(--rule); border-radius:8px; padding:10px 12px; }
+.tile .k { font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; }
+.tile .v { font:400 30px/1.1 var(--display); color:var(--navy); margin-top:4px; }
+.tile .n { font-size:12px; color:var(--muted); }
+.tile.hl { border:2px solid var(--gold); }
+.wf { margin-top:12px; }
+.wf svg { display:block; width:100%; height:auto; }
+.steps { width:100%; border-collapse:collapse; margin-top:6px; font-size:13px; }
+.steps td { padding:6px 4px; border-top:1px solid var(--rule); vertical-align:top; }
+.steps td:last-child { text-align:right; font-weight:700; white-space:nowrap; }
+.steps tr.tot td { background:#F7F3EB; font-weight:700; }
+.steps .why { display:block; font-size:12px; color:var(--muted); }
+.neg { color:var(--green); }
+.notes { margin-top:16px; font-size:12px; color:var(--muted); line-height:1.55; max-width:980px; }
+.notes b { color:var(--ink); }
+@media (max-width:900px) {
+  .grid { grid-template-columns:1fr; }
+  .grid > section { order:-1; }
+  #chart { display:none; }
+  .tiles { grid-template-columns:1fr 1fr; }
+  h1 { font-size:32px; }
+  .result .line { font-size:24px; }
+  main { padding:14px 14px 24px; }
+  header { padding:16px 14px 14px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div>
+      <h1>Deal <span>Decoder</span></h1>
+      <p class="sub">Stack the sale, the coupons and the rewards. See what you really pay.</p>
+    </div>
+    <a class="home" href="https://jeffaiken.ai/">jeffaiken.ai</a>
+  </div>
+</header>
+
+<main>
+  <div class="presets" role="group" aria-label="Example deals">
+    <b>Try an example</b>
+    <button class="chip" data-p="bogo">BOGO + coupons</button>
+    <button class="chip" data-p="spend">Spend $20, get $5</button>
+    <button class="chip" data-p="multi">3 for $10</button>
+    <button class="chip" data-p="maker">Money maker</button>
+  </div>
+
+  <div class="grid">
+    <form id="f" onsubmit="return false">
+      <div class="card">
+        <h2><i>1</i>The item</h2>
+        <div class="row one"><div><label for="name">What you're buying</label><input type="text" id="name" value="Brand X shampoo"></div></div>
+        <div class="row">
+          <div><label for="reg">Regular price, each</label><div class="money"><input type="number" id="reg" min="0" step="0.01" value="9.99"></div></div>
+          <div><label for="qty">How many you buy</label><input type="number" id="qty" min="1" step="1" value="2"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><i>2</i>The sale</h2>
+        <div class="row one"><div><label for="sale">Sale type</label>
+          <select id="sale">
+            <option value="none">No sale</option>
+            <option value="price">Sale price</option>
+            <option value="bogo">Buy one, get one free</option>
+            <option value="bogo50">Buy one, get one 50% off</option>
+            <option value="b2g1">Buy two, get one free</option>
+            <option value="multi">Multibuy, like 3 for $10</option>
+          </select></div></div>
+        <div class="row one" id="w-price"><div><label for="sp">Sale price, each</label><div class="money"><input type="number" id="sp" min="0" step="0.01" value="7.99"></div></div></div>
+        <div id="w-multi">
+          <div class="row">
+            <div><label for="mn">How many</label><input type="number" id="mn" min="1" step="1" value="3"></div>
+            <div><label for="mx">For</label><div class="money"><input type="number" id="mx" min="0" step="0.01" value="10.00"></div></div>
+          </div>
+          <label class="check"><input type="checkbox" id="mmust">You must buy the full quantity to get the deal</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><i>3</i>Coupons</h2>
+        <label>Manufacturer coupon (paper, digital or printable)</label>
+        <div class="row three">
+          <div><label for="mc">Amount off</label><div class="money"><input type="number" id="mc" min="0" step="0.25" value="0"></div></div>
+          <div><label for="mper">When you buy</label><input type="number" id="mper" min="1" step="1" value="1"></div>
+          <div><label for="mcount">Coupons you have</label><input type="number" id="mcount" min="0" step="1" value="1"></div>
+        </div>
+        <p class="hint">Example: "$4 off 2" is $4 when you buy 2. One manufacturer coupon per item.</p>
+        <label>Store coupons</label>
+        <div class="row">
+          <div><label for="spct">Percent off your total</label><input type="number" id="spct" min="0" max="100" step="5" value="0"></div>
+          <div><label for="sitem">Dollars off one item</label><div class="money"><input type="number" id="sitem" min="0" step="0.25" value="0"></div></div>
+        </div>
+        <div class="row">
+          <div><label for="ta">Threshold: dollars off</label><div class="money"><input type="number" id="ta" min="0" step="1" value="0"></div></div>
+          <div><label for="tb">When you spend</label><div class="money"><input type="number" id="tb" min="0" step="1" value="0"></div></div>
+        </div>
+        <p class="hint">Example: "$5 off $25" is $5 off when you spend $25.</p>
+      </div>
+
+      <div class="card">
+        <h2><i>4</i>Rewards and rebates</h2>
+        <div class="row one"><div><label for="rt">Store rewards offer (like ExtraBucks)</label>
+          <select id="rt">
+            <option value="none">No rewards offer</option>
+            <option value="spend">Spend a dollar amount, get rewards</option>
+            <option value="buy">Buy a number of items, get rewards</option>
+          </select></div></div>
+        <div class="row" id="w-reward">
+          <div><label for="rs" id="rs-l">Spend</label><input type="number" id="rs" min="0" step="1" value="20"></div>
+          <div><label for="rv">Get back in rewards</label><div class="money"><input type="number" id="rv" min="0" step="1" value="5"></div></div>
+        </div>
+        <label class="check" id="w-before"><input type="checkbox" id="before" checked>Count the spend before manufacturer coupons</label>
+        <label class="check"><input type="checkbox" id="base">Loyalty card earns 2% back on what you pay</label>
+        <label for="use">Chance you'll use the rewards before they expire: <span class="rangeval" id="usev">100%</span></label>
+        <input type="range" id="use" min="0" max="100" step="5" value="100">
+        <div class="row one" style="margin-top:10px"><div><label for="reb">Cash back from a rebate app</label><div class="money"><input type="number" id="reb" min="0" step="0.25" value="0"></div></div></div>
+      </div>
+    </form>
+
+    <section aria-live="polite">
+      <div class="result">
+        <p class="line" id="line"></p>
+        <p class="final" id="final"></p>
+      </div>
+      <div class="tiles">
+        <div class="tile"><p class="k">Paid at the register</p><p class="v" id="t-paid"></p><p class="n" id="t-paid-n"></p></div>
+        <div class="tile"><p class="k">Net after rewards</p><p class="v" id="t-net"></p><p class="n" id="t-net-n"></p></div>
+        <div class="tile hl"><p class="k">Net price each</p><p class="v" id="t-each"></p><p class="n" id="t-each-n"></p></div>
+        <div class="tile"><p class="k">True discount</p><p class="v" id="t-off"></p><p class="n">off the regular price</p></div>
+      </div>
+      <div class="card wf">
+        <h2>From shelf price to what you really pay</h2>
+        <div id="chart"></div>
+        <table class="steps" id="steps"></table>
+      </div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <p><b>How it works.</b> Discounts are applied in this order: the sale, the store's percent-off coupon, manufacturer coupons, the store's dollars-off coupon, then the store's threshold coupon. A coupon can't take the price below zero. Store rewards and rebates come back after you pay, so they lower your net cost and leave what you pay at the register unchanged. Rewards are counted at the chance you'll use them, since they expire and only work on a future trip. Stores differ on these rules: some count a spend offer before manufacturer coupons and some after, and some give the multibuy price on a single item. Sales tax is left out. The product and prices are made-up examples. Built with Claude.</p>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const money = v => (v < 0 ? '-$' : '$') + Math.abs(v).toFixed(2);
+
+const PRESETS = {
+  bogo:  { name:'Brand X shampoo', reg:9.99, qty:2, sale:'bogo', mc:1, mper:1, mcount:2, spct:0, sitem:0, ta:0, tb:0, rt:'none', rs:20, rv:5, reb:0, base:false, before:true, use:100 },
+  spend: { name:'Brand X body wash', reg:6.99, qty:4, sale:'price', sp:5.99, mc:2, mper:2, mcount:2, spct:0, sitem:0, ta:0, tb:0, rt:'spend', rs:20, rv:5, reb:0, base:false, before:true, use:100 },
+  multi: { name:'Brand X toothpaste', reg:4.49, qty:3, sale:'multi', mn:3, mx:10, mmust:false, mc:0, mper:1, mcount:0, spct:0, sitem:0, ta:0, tb:0, rt:'none', rs:20, rv:5, reb:0, base:false, before:true, use:100 },
+  maker: { name:'Brand X vitamins', reg:7.99, qty:2, sale:'price', sp:5.99, mc:3, mper:1, mcount:2, spct:0, sitem:0, ta:0, tb:0, rt:'buy', rs:2, rv:10, reb:1, base:false, before:true, use:100 },
+};
+
+const MONEY_FIELDS = ['reg', 'sp', 'mx', 'mc', 'sitem', 'reb'];
+
+function applyPreset(k) {
+  const p = PRESETS[k];
+  Object.entries(p).forEach(([id, v]) => {
+    const el = $(id); if (!el) return;
+    if (el.type === 'checkbox') el.checked = v; else el.value = MONEY_FIELDS.includes(id) ? Number(v).toFixed(2) : v;
+  });
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.p === k));
+  update();
+}
+
+function calc() {
+  const reg = num('reg'), q = Math.max(1, Math.round(num('qty'))), sale = $('sale').value;
+  const full = reg * q;
+  let s0 = full, saleWhy = '';
+  if (sale === 'price') { s0 = Math.min(reg, num('sp')) * q; saleWhy = `Sale price ${money(Math.min(reg, num('sp')))} each`; }
+  if (sale === 'bogo') { const free = Math.floor(q / 2); s0 = (q - free) * reg; saleWhy = free ? `${free} free with buy one, get one` : 'Buy 2 to get one free'; }
+  if (sale === 'bogo50') { const half = Math.floor(q / 2); s0 = full - half * reg * 0.5; saleWhy = half ? `${half} at half price` : 'Buy 2 to get one at half price'; }
+  if (sale === 'b2g1') { const free = Math.floor(q / 3); s0 = (q - free) * reg; saleWhy = free ? `${free} free with buy two, get one` : 'Buy 3 to get one free'; }
+  if (sale === 'multi') {
+    const n = Math.max(1, Math.round(num('mn'))), x = num('mx'), must = $('mmust').checked;
+    if (must) { const g = Math.floor(q / n); s0 = g * x + (q - g * n) * reg; saleWhy = g ? `${g} × ${n} for ${money(x)}` + (q - g * n ? `, ${q - g * n} at regular price` : '') : `Buy ${n} to get ${n} for ${money(x)}`; }
+    else { s0 = q * Math.min(reg, x / n); saleWhy = `${money(x / n)} each at ${n} for ${money(x)}`; }
+  }
+  s0 = Math.min(s0, full);
+
+  let left = s0;
+  const take = v => { const t = Math.min(left, Math.max(0, v)); left -= t; return t; };
+  const pct = take(s0 * Math.min(100, num('spct')) / 100);
+  const per = Math.max(1, Math.round(num('mper')));
+  const nCoup = Math.min(Math.round(num('mcount')), Math.floor(q / per), q);
+  const mfr = take(num('mc') * nCoup);
+  const sitem = take(num('sitem'));
+  const ta = num('ta'), tb = num('tb');
+  const thrMet = ta > 0 && s0 >= tb;
+  const thr = thrMet ? take(ta) : 0;
+  const paid = left;
+
+  const rt = $('rt').value, rs = num('rs'), rv = num('rv');
+  const spendBase = $('before').checked ? s0 : s0 - mfr;
+  let rewardMet = false;
+  if (rt === 'spend') rewardMet = spendBase + 1e-9 >= rs;
+  if (rt === 'buy') rewardMet = q >= Math.round(rs);
+  const reward = rewardMet ? rv : 0;
+  const base = $('base').checked ? paid * 0.02 : 0;
+  const use = num('use') / 100;
+  const rewardsVal = (reward + base) * use;
+  const reb = num('reb');
+  const net = paid - rewardsVal - reb;
+
+  return { reg, q, full, s0, saleWhy, pct, mfr, nCoup, sitem, thr, thrMet, ta, tb, paid, rt, rs, rv, reward, rewardMet, spendBase, base, use, rewardsVal, reb, net };
+}
+
+function update() {
+  $('w-price').classList.toggle('hide', $('sale').value !== 'price');
+  $('w-multi').classList.toggle('hide', $('sale').value !== 'multi');
+  const rt = $('rt').value;
+  $('w-reward').classList.toggle('hide', rt === 'none');
+  $('w-before').classList.toggle('hide', rt !== 'spend');
+  $('rs-l').textContent = rt === 'buy' ? 'Buy this many items' : 'Spend this much ($)';
+  $('usev').textContent = $('use').value + '%';
+
+  const r = calc(), name = $('name').value.trim() || 'the item';
+
+  // Summary in a deal-site style: buy, pay, get back
+  let line = `Buy ${r.q}, pay <em>${money(r.paid)}</em>`;
+  if (r.reward > 0) line += `, get <em>${money(r.reward)}</em> in rewards`;
+  if (r.reb > 0) line += `, plus <em>${money(r.reb)}</em> back`;
+  $('line').innerHTML = line;
+  const each = r.net / r.q, off = r.full > 0 ? 1 - r.net / r.full : 0;
+  $('final').innerHTML = r.net < 0
+    ? `Money maker: you come out <b>${money(-r.net)}</b> ahead on ${r.q} × ${escapeHTML(name)}.`
+    : `Final price: <b>${money(each)} each</b> for ${escapeHTML(name)}, <b>${Math.round(off * 100)}% off</b> the regular ${money(r.reg)}.`;
+
+  $('t-paid').textContent = money(r.paid);
+  $('t-paid-n').textContent = `${money(r.paid / r.q)} each today`;
+  $('t-net').textContent = money(r.net);
+  $('t-net-n').textContent = r.rewardsVal + r.reb > 0 ? `after ${money(r.rewardsVal + r.reb)} back` : 'nothing comes back';
+  $('t-each').textContent = r.net < 0 ? '+' + money(-each) : money(each);
+  $('t-each-n').textContent = r.net < 0 ? 'you come out ahead on each' : `regular ${money(r.reg)}`;
+  $('t-off').textContent = r.net < 0 ? 'Free+' : Math.round(off * 100) + '%';
+
+  // Steps
+  const steps = [];
+  steps.push({ k:'Regular price', why:`${r.q} × ${money(r.reg)}`, v:r.full, total:true });
+  if (r.full - r.s0 > 0.004) steps.push({ k:'Sale', why:r.saleWhy, v:-(r.full - r.s0) });
+  if (r.pct > 0) steps.push({ k:'Store percent-off coupon', why:`${num('spct')}% off your total`, v:-r.pct });
+  if (r.mfr > 0) steps.push({ k:'Manufacturer coupons', why:`${r.nCoup} × ${money(num('mc'))}` + (num('mc') * r.nCoup - r.mfr > 0.004 ? ', capped so the price stays above zero' : ''), v:-r.mfr });
+  if (r.sitem > 0) steps.push({ k:'Store dollars-off coupon', why:'Off one item', v:-r.sitem });
+  if (r.thr > 0) steps.push({ k:'Store threshold coupon', why:`${money(r.ta)} off when you spend ${money(r.tb)}`, v:-r.thr });
+  steps.push({ k:'Paid at the register', why:'What leaves your wallet today', v:r.paid, total:true });
+  if (r.reward > 0 || r.base > 0) {
+    const parts = [];
+    if (r.reward > 0) parts.push(`${money(r.reward)} offer`);
+    if (r.base > 0) parts.push(`${money(r.base)} from 2% back`);
+    steps.push({ k:'Store rewards', why:parts.join(' + ') + (r.use < 1 ? `, counted at ${Math.round(r.use * 100)}%` : '') + ', for a future trip', v:-r.rewardsVal });
+  }
+  if (r.reb > 0) steps.push({ k:'Rebate app', why:'Cash back after you shop', v:-r.reb });
+  steps.push({ k:'Net cost', why: r.net < 0 ? `You come out ${money(-each)} ahead on each` : `${money(each)} each`, v:r.net, total:true });
+
+  const notes = [];
+  if (r.rt === 'spend' && !r.rewardMet) notes.push(`Rewards not earned: you need ${money(r.rs)} and the offer counts ${money(r.spendBase)}.`);
+  if (r.rt === 'buy' && !r.rewardMet) notes.push(`Rewards not earned: the offer needs ${Math.round(r.rs)} items.`);
+  if (r.ta > 0 && !r.thrMet) notes.push(`Threshold coupon not used: you need to spend ${money(r.tb)}.`);
+  if (num('mc') > 0 && r.nCoup < Math.round(num('mcount'))) notes.push(`Only ${r.nCoup} manufacturer coupon${r.nCoup === 1 ? '' : 's'} can be used on ${r.q} item${r.q === 1 ? '' : 's'}.`);
+
+  $('steps').innerHTML = steps.map(s => `<tr class="${s.total ? 'tot' : ''}"><td>${s.k}<span class="why">${escapeHTML(s.why)}</span></td><td class="${s.v < 0 && !s.total ? 'neg' : ''}">${s.total ? money(s.v) : '−' + money(-s.v).replace('$', '$')}</td></tr>`).join('')
+    + notes.map(n => `<tr><td colspan="2" style="color:var(--red);font-size:12px">${escapeHTML(n)}</td></tr>`).join('');
+
+  drawChart(steps);
+}
+
+function drawChart(steps) {
+  const W = 760, rowH = 30, gap = 8, labelW = 200, padR = 70;
+  const H = steps.length * (rowH + gap) + 6;
+  const max = Math.max(...steps.filter(s => s.total).map(s => s.v), 0.01);
+  const min = Math.min(0, ...steps.filter(s => s.total).map(s => s.v));
+  const span = max - min || 1, plotW = W - labelW - padR;
+  const x = v => labelW + (v - min) / span * plotW;
+  let run = 0, out = '';
+  steps.forEach((s, i) => {
+    const y = i * (rowH + gap) + 3;
+    let a, b, fill;
+    if (s.total) { a = Math.min(0, s.v); b = Math.max(0, s.v); run = s.v; fill = s.k === 'Net cost' ? '#D4A22C' : '#0F1D3A'; }
+    else { a = run + s.v; b = run; run = a; fill = '#2E7D4F'; }
+    const x1 = x(Math.min(a, b)), x2 = x(Math.max(a, b));
+    out += `<text x="${labelW - 10}" y="${y + rowH / 2 + 5}" text-anchor="end" font-size="13" font-weight="${s.total ? 700 : 400}" fill="#0F1D3A">${s.k}</text>`;
+    out += `<rect x="${x1}" y="${y}" width="${Math.max(2, x2 - x1)}" height="${rowH}" rx="3" fill="${fill}"/>`;
+    out += `<text x="${x2 + 6}" y="${y + rowH / 2 + 5}" font-size="13" font-weight="700" fill="${s.total ? '#0F1D3A' : '#2E7D4F'}">${s.total ? money(s.v) : '−' + money(-s.v)}</text>`;
+  });
+  if (min < 0) out += `<line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H}" stroke="#4A5570" stroke-dasharray="3 3"/>`;
+  $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Waterfall from regular price to net cost" font-family="Atkinson Hyperlegible, system-ui, sans-serif">${out}</svg>`;
+}
+
+function escapeHTML(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+
+document.querySelectorAll('#f input, #f select').forEach(el => el.addEventListener('input', () => { document.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); update(); }));
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => applyPreset(c.dataset.p)));
+applyPreset('spend');
+</script>
+</body>
+</html>
