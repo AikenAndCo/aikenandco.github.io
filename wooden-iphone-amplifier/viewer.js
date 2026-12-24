@@ -8,7 +8,7 @@ const H=3.75, MID=H/2, TABLE=-.2;                    // inches; y=0 is the under
 
 /* ---------- mesh data ---------- */
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const load=async()=>{const r=await fetch('geo.json');if(!r.ok)throw Error(r.status);return r.json()};
+const load=async()=>{const r=await fetch('geo.json?v=2');if(!r.ok)throw Error(r.status);return r.json()};
 function geom(d){
   const q=new Int16Array(bytes(d.p).buffer), pos=new Float32Array(q.length);
   for(let i=0;i<q.length;i++)pos[i]=q[i]/32767*7;
@@ -130,7 +130,7 @@ const upperG=new THREE.Group(), lowerG=new THREE.Group();scene.add(upperG,lowerG
   for(const x of[-5.47,5.47])for(const z of[-1.99,1.99]){const f=mesh(g,rub,lowerG);f.position.set(x,TABLE,z)} }
 
 /* ---------- phone: correct outside size, invented screen ---------- */
-const phone=new THREE.Group();phone.position.set(3.744,2.63,-.31);phone.rotation.x=-12*Math.PI/180;upperG.add(phone);
+const phone=new THREE.Group();phone.position.set(3.744,2.63,-.29);upperG.add(phone);
 {
   const W=3.055,L=6.417,T=.325,rr=(w,h,r)=>{const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-Math.PI/2,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,Math.PI/2);s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,Math.PI/2,Math.PI);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,Math.PI,Math.PI*1.5);return s};
   const slab=(w,h,r,t,b)=>{const g=new THREE.ExtrudeGeometry(rr(w-2*b,h-2*b,r-b),{depth:t-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:5,curveSegments:28});g.translate(0,0,-(t-2*b)/2);return g};
@@ -184,7 +184,7 @@ function apply(){
   const l=S(0,.55,ex),tip=S(.3,1,ex);                  // lift the top half, then lay it open behind the bottom half
   upperG.rotation.x=-tip*2.36;upperG.position.set(0,l*3.3+tip*1.75,-tip*3.35);
   under.intensity=S(.3,1,ex)*.5;
-  phone.visible=ex<.5;const up=S(0,.42,ex);phone.position.set(3.744,2.63,-.31).add(new THREE.Vector3(0,Math.cos(.2094),-Math.sin(.2094)).multiplyScalar(up*4.5));
+  phone.visible=ex<.5;const up=S(0,.42,ex);phone.position.set(3.744,2.63+up*4.5,-.29);
   phone.traverse(m=>{if(m.isMesh){m.material.transparent=up>.001;m.material.opacity=S(0,.75,1-up);m.castShadow=up<.4}});
   flow.visible=ex>.6;flow.material.uniforms.o.value=S(.7,1,ex);
 }
