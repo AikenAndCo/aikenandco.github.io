@@ -34,6 +34,11 @@ body{color:var(--ink);font:400 clamp(18px,1.5vw,22px)/1.5 var(--sans)}
 .tag{position:absolute;left:0;top:0;padding:2px 12px;border-radius:99px;background:#D9481C;color:#fff;font-weight:700;opacity:0;will-change:transform}
 main{position:relative;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
 main:active{cursor:grabbing}
+.cue{position:fixed;z-index:3;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;min-height:56px;padding:0 24px 0 28px;background:#D9481C;color:#fff;font-size:20px;white-space:nowrap;box-shadow:0 10px 30px rgba(42,26,16,.28);transition:opacity .35s,visibility .35s}
+.cue:hover{background:#BF3C14}
+.cue svg{width:22px;height:22px;animation:nod 1.5s ease-in-out infinite}
+.cue.off{opacity:0;visibility:hidden}
+@keyframes nod{0%,100%{transform:translateY(-4px)}50%{transform:translateY(5px)}}
 .home{position:absolute;z-index:2;top:22px;left:28px;color:var(--ink);font-size:17px;font-weight:700;text-decoration:none;padding:8px 0}
 .home:hover{text-decoration:underline;text-underline-offset:5px}
 .step{height:170vh;height:170svh}
@@ -60,9 +65,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #1F4E8C;outline-offset:3p
 .say{height:100vh;height:100svh;width:min(38vw,620px);margin-left:clamp(28px,6vw,120px);padding:0;display:flex;flex-direction:column;justify-content:center;text-align:left}
 .say p{margin:20px 0 0;max-width:24em}.hear{justify-content:flex-start;margin-top:28px}
 h1{font-size:min(8.6vw,17vh)}h2{font-size:min(6.6vw,14vh)}
-.home{left:clamp(28px,6vw,120px)}}
+.home{left:clamp(28px,6vw,120px)}
+.cue{left:clamp(28px,6vw,120px);transform:none;bottom:7vh}}
 @media(max-width:600px){.home{top:14px;left:18px}.say{padding:74px 18px 0}button{padding:0 18px}.tag{font-size:16px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
@@ -70,6 +76,7 @@ h1{font-size:min(8.6vw,17vh)}h2{font-size:min(6.6vw,14vh)}
 <div id="stage" class="wait" role="img" aria-label="A 3D walnut speaker block holding an iPhone. As you scroll, it opens to show the horn carved inside."></div>
 <div id="load">Loading</div>
 <div id="tags" aria-hidden="true"></div>
+<button class="cue" id="cue">Scroll to open it<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5 12.5l7 7 7-7"/></svg></button>
 <main>
   <a class="home" href="/">Jeff Aiken</a>
   <section class="step" data-step><div class="say">
@@ -100,6 +107,13 @@ h1{font-size:min(8.6vw,17vh)}h2{font-size:min(6.6vw,14vh)}
     <a href="/">See what else I've made</a>
   </section>
 </main>
+<script>
+{ // the scroll prompt: a tap goes to the next screen, and it leaves once someone starts scrolling
+  const cue=document.getElementById('cue'),see=()=>cue.classList.toggle('off',scrollY>innerHeight*.12);
+  cue.onclick=()=>scrollTo({top:document.querySelectorAll('[data-step]')[1].offsetTop,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  addEventListener('scroll',see,{passive:true});see();
+}
+</script>
 <script type="module" src="viewer.js"></script>
 </body>
 </html>
