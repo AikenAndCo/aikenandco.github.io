@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wooden iPhone Amplifier | Jeff Aiken</title>
+<meta name="description" content="A phone speaker carved from walnut. Open it up, follow the sound, and hear the difference.">
+<link rel="canonical" href="https://jeffaiken.ai/wooden-iphone-amplifier/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jeff Aiken">
+<meta property="og:title" content="Wooden iPhone Amplifier">
+<meta property="og:description" content="A phone speaker carved from walnut. Open it up, follow the sound, and hear the difference.">
+<meta property="og:url" content="https://jeffaiken.ai/wooden-iphone-amplifier/">
+<meta property="og:image" content="https://jeffaiken.ai/wooden-iphone-amplifier/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jeffaiken.ai/wooden-iphone-amplifier/og.jpg">
+<meta name="theme-color" content="#EFE4D6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2A1A10;--soft:#6A5342;--cream:#FFF8EE;--sans:'Atkinson Hyperlegible',system-ui,sans-serif;--display:'Anton',Impact,'Arial Narrow',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;background:#D9C6AE}
+body{color:var(--ink);font:400 clamp(18px,1.5vw,22px)/1.5 var(--sans)}
+#stage{position:fixed;inset:0;height:100lvh;background:radial-gradient(130% 90% at 50% 45%,#F6EDE1 0%,#E6D7C4 50%,#C3AC92 100%)}
+#stage canvas{display:block;transition:opacity .8s}
+#stage.wait canvas{opacity:0}
+#load{position:fixed;inset:auto 0 22vh;text-align:center;color:var(--soft)}
+#load.off{display:none}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;padding:2px 12px;border-radius:99px;background:#D9481C;color:#fff;font-weight:700;opacity:0;will-change:transform}
+main{position:relative;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+main:active{cursor:grabbing}
+.home{position:absolute;z-index:2;top:22px;left:28px;color:var(--ink);font-size:17px;font-weight:700;text-decoration:none;padding:8px 0}
+.home:hover{text-decoration:underline;text-underline-offset:5px}
+.step{height:170vh;height:170svh}
+.step:first-of-type{height:140vh;height:140svh}
+.step:last-of-type{height:100vh;height:100svh}
+.say{position:sticky;top:0;padding:clamp(76px,11vh,120px) 24px 0;text-align:center}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.04;letter-spacing:.01em;text-wrap:balance}
+h1{font-size:clamp(46px,8.2vw,124px)}
+h2{font-size:clamp(40px,5.8vw,84px)}
+.say p{max-width:34em;margin:14px auto 0;text-wrap:balance}
+.hear{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.pair{display:flex;padding:4px;gap:3px;border-radius:99px;background:rgba(255,248,238,.92)}
+button{font:700 18px/1 var(--sans);color:var(--ink);background:none;border:0;border-radius:99px;min-height:46px;padding:0 22px;cursor:pointer}
+.pair button:hover{background:rgba(42,26,16,.08)}
+.pair button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+#play{background:#D9481C;color:#fff;min-width:104px;min-height:54px}
+#play:hover{background:#BF3C14}
+button:focus-visible,a:focus-visible{outline:3px solid #1F4E8C;outline-offset:3px}
+.say .small{font-size:16px;color:var(--soft);margin-top:12px}
+.end{position:relative;background:var(--ink);color:var(--cream);padding:clamp(56px,9vh,96px) 24px;text-align:center}
+.end p{max-width:30em;margin:0 auto;font-size:clamp(21px,2vw,28px);line-height:1.45;text-wrap:balance}
+.end a{display:inline-block;margin-top:26px;color:var(--cream);font-weight:700;text-underline-offset:6px}
+@media(min-aspect-ratio:115/100){
+.say{height:100vh;height:100svh;width:min(38vw,620px);margin-left:clamp(28px,6vw,120px);padding:0;display:flex;flex-direction:column;justify-content:center;text-align:left}
+.say p{margin:20px 0 0;max-width:24em}.hear{justify-content:flex-start;margin-top:28px}
+h1{font-size:min(8.6vw,17vh)}h2{font-size:min(6.6vw,14vh)}
+.home{left:clamp(28px,6vw,120px)}}
+@media(max-width:600px){.home{top:14px;left:18px}.say{padding:74px 18px 0}button{padding:0 18px}.tag{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="stage" class="wait" role="img" aria-label="A 3D walnut speaker block holding an iPhone. As you scroll, it opens to show the horn carved inside."></div>
+<div id="load">Loading</div>
+<div id="tags" aria-hidden="true"></div>
+<main>
+  <a class="home" href="/">Jeff Aiken</a>
+  <section class="step" data-step><div class="say">
+    <h1>Wooden iPhone Amplifier</h1>
+    <p>Drop your phone in. The wood does the rest.</p>
+  </div></section>
+  <section class="step" data-step><div class="say">
+    <h2>There's a horn inside</h2>
+    <p>It's carved right through the middle of the walnut.</p>
+  </div></section>
+  <section class="step" data-step><div class="say">
+    <h2>Follow the sound</h2>
+    <p>It leaves the bottom of your phone, winds through the wood, and comes out the front. Old record players worked the same way.</p>
+  </div></section>
+  <section class="step" data-step><div class="say">
+    <h2>Hear the difference</h2>
+    <div class="hear">
+      <button id="play" aria-pressed="false">Play</button>
+      <div class="pair" role="group" aria-label="Listen to">
+        <button data-mix="phone" aria-pressed="false">Phone</button>
+        <button data-mix="wood" aria-pressed="true">Amplifier</button>
+      </div>
+    </div>
+    <p class="small">A preview, simulated from the design.</p>
+  </div></section>
+  <section class="end">
+    <p>I wanted better sound on my desk, so I designed this with AI. The first one gets cut soon.</p>
+    <a href="/">See what else I've made</a>
+  </section>
+</main>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
